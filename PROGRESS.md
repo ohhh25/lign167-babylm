@@ -2,7 +2,7 @@
 
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
-- Repo: private GitHub repo under `ohhh25`; collaborator invite for the groupmate (kimkaeel@gmail.com) pending their GitHub username.
+- Repo: https://github.com/ohhh25/lign167-babylm (private); collaborator invite for the groupmate (kimkaeel@gmail.com) pending their GitHub username.
 - Code made cross-platform: CUDA > MPS > CPU everywhere; Windows-safe final checkpoint (`chck_50M` resolved to `final/` without symlinks); Python launchers `scripts/start_all.py`, `stop_all.py`, `status.py`, `bench.py`, `smoke_resume.py`, `download.py`, `verify_data.py` (data checksums in `data_checksums.json`); precision `amp` option adds `tf32`. 29 tests pass on the Mac.
 - Mac partial run `a_bpe_hard_s0` (184 steps) is discarded; nothing else needs to be transferred (data regenerates byte-identically; checksum-verified).
 - **Next (on the PC):** HANDOFF steps 1-5: env, download, data + checksum, tests, smoke test, `bench.py` -> feasibility gate + choose one precision for all runs -> `make_configs.py` -> commit -> `start_all.py`.

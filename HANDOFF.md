@@ -19,8 +19,8 @@ If you use Claude Code on the PC: open this folder and say "read CLAUDE.md, PROG
 
 ## 1. Get the code
 ```
-git clone https://github.com/ohhh25/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/ohhh25/lign167-babylm.git
+cd lign167-babylm
 ```
 
 ## 2. Environment (all commands from the repo root)
