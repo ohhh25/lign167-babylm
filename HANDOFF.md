@@ -4,7 +4,10 @@ Status at handoff (2026-11-30): the pipeline is built, tested and validated on L
 
 Deadline: every run, evaluation and result must be done by **Thu Dec 3, 23:59 Pacific**. The full plan needs ~53 h on the Mac's GPU; a recent NVIDIA GPU should be several times faster.
 
-If you use Claude Code on the PC: open this folder and say "read CLAUDE.md, PROGRESS.md and HANDOFF.md, then continue". The steps below are what it (or you) should do.
+If you use Claude Code on the PC: install Claude Code, clone the repo (step 1), `cd` into it and start Claude with the prepared prompt:
+- macOS/Linux/Git Bash: `claude "$(cat HANDOFF_PROMPT.md)"`
+- Windows PowerShell: `claude (Get-Content -Raw HANDOFF_PROMPT.md)`
+It then does steps 2-7 below and asks you when it needs a decision. Otherwise, follow the steps yourself.
 
 **Decisions by Lukas (2026-11-30) that update CLAUDE.md** (CLAUDE.md itself has not been edited yet):
 - Training runs on this PC, not the MacBook: CLAUDE.md section 3's machine description and section 6's Mac/conda paths (`~/anaconda3`, arm64, MPS, `caffeinate`) don't apply here; re-run the feasibility gate with `scripts/bench.py`.
