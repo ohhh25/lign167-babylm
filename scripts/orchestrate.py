@@ -73,15 +73,22 @@ def disk_ok() -> tuple[bool, float, float]:
     since they are deleted after evaluation) + one optimizer state.
     """
     free = shutil.disk_usage(ROOT).free
-    need = 0.0
+    # simulate future disk use in PLAN order and take the peak increment over today's usage:
+    # a run adds its checkpoints + an optimizer state while training; the state is deleted at the
+    # end; a teacher's intermediates are deleted by the AoA worker during the *next* run.
+    used, peak, pending_teacher = 0.0, 0.0, 0.0
     for r in PLAN:
         if (RUNS / r / "DONE").exists():
             continue
         kind = "teacher" if r.startswith("teacher") else "student"
-        inter, final, _ = SIZE[kind]
+        inter, final, state = SIZE[kind]
         have = sum(1 for p in (RUNS / r).glob("chck_*M") if p.is_dir() and not p.is_symlink())
-        need += max(0, 13 - have) * inter * (0 if kind == "teacher" else 1) + final
-    need += 2.5e9 + 1.2e9  # one teacher's intermediates in flight + one optimizer state
+        add = max(0, 13 - have) * inter + final
+        peak = max(peak, used + add + state)
+        used += add
+        used -= pending_teacher           # previous teacher pruned during this run
+        pending_teacher = 13 * inter if kind == "teacher" else 0.0
+    need = peak
     return need <= free - MARGIN, need, free
 
 
