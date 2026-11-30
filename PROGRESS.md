@@ -1,5 +1,12 @@
 # PROGRESS
 
+## BLOCKED: needs human (2026-11-30 14:12 PST): Mac is on an 8 W charger, GPU throttled ~6x
+- **Problem:** `system_profiler SPPowerDataType`: AC charger wattage **8 W**, battery **8%** (condition "Service Recommended"). Since 14:03 training runs at 1.4-1.9k tok/s instead of the measured 11.2k tok/s (`runs/a_bpe_hard_s0/train.log`). At this speed the 14-run plan (~53 h of compute at full speed) cannot finish by Dec 3.
+- **Fix (Lukas):** plug in the MacBook Pro's own USB-C/MagSafe charger (M1 Pro: 67 W minimum, 96 W/140 W ideal), directly into the Mac, not via a hub/monitor. Keep it on that charger, lid open, until Thu.
+- **Meanwhile:** training keeps running (slowly, still charging slightly); all state is resumable and writes are atomic, so a shutdown at 0% loses at most ~20 min. Nothing else is affected.
+- **Schedule impact:** ~11 h slack before the 10 h end reserve is touched; each throttled hour costs ~0.85 h of it.
+- **Recommendation:** proper charger ASAP. If that's impossible for > ~8 h, the fallback is to offload seed-2 runs to Colab/DSMLP (`README_SETUP.md`, needs an account) or cut seed 2 of the distilled cells (needs approval).
+
 ## Current status (2026-11-30 14:10 PST)
 - **Running** (detached, resumable):
   - Orchestrator: PID see `runs/orchestrator_status.json`; log `runs/orchestrator.log`; currently training `a_bpe_hard_s0` (log `runs/a_bpe_hard_s0/train.log`, ETA ~15:55).
