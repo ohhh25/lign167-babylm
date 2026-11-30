@@ -1,0 +1,17 @@
+run_name: a_bpe_hard_s3
+role: student
+condition: hard
+tokenizer: bpe
+seed: 3
+lr: 0.0006
+micro_batch: 16
+batch_size: 16
+warmup_words: 1000000
+min_lr_ratio: 0.1
+weight_decay: 0.1
+betas:
+- 0.9
+- 0.95
+grad_clip: 1.0
+dropout: 0.1
+amp: none

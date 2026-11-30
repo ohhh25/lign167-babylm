@@ -39,19 +39,22 @@ FULL = EVAL_REPO / "evaluation_data" / "full_eval"
 
 
 def _dev() -> torch.device:
+    """MPS by default; EVAL_DEVICE=cpu forces CPU (used to run evals alongside GPU training)."""
+    forced = os.environ.get("EVAL_DEVICE")
+    if forced:
+        return torch.device(forced)
     return torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
 
 
 def _fix(path, kwargs, is_model: bool):
     rev = kwargs.get("revision")
     p = Path(str(path))
-    if p.is_dir() and rev not in (None, "main"):
+    if p.is_dir() and rev is not None:
         sub = p / rev
-        if not sub.is_dir():
+        if sub.is_dir():
+            path = str(sub)
+        elif rev != "main":
             raise FileNotFoundError(f"no local checkpoint {sub}")
-        path = str(sub)
-        kwargs = {k: v for k, v in kwargs.items() if k != "revision"}
-    elif p.is_dir() and rev == "main":
         kwargs = {k: v for k, v in kwargs.items() if k != "revision"}
     if is_model:
         kwargs.pop("torch_dtype", None)
@@ -133,10 +136,22 @@ def fast(run_dir: Path, revision: str):
     run_zero_shot(run_dir, revision, "blimp", FAST / "supplement_fast")
 
 
-def full(run_dir: Path, revision: str = "chck_50M"):
-    """Final-model zero-shot suite available without credentials (EWoK full is gated: see DECISIONS)."""
+def full_blimp(run_dir: Path, revision: str = "chck_50M"):
+    """Final-model BLiMP + supplement (full filtered sets): the critical-path part of the suite."""
     run_zero_shot(run_dir, revision, "blimp", FULL / "blimp_filtered")
     run_zero_shot(run_dir, revision, "blimp", FULL / "supplement_filtered")
+
+
+def full_extra(run_dir: Path, revision: str = "chck_50M"):
+    """Rest of the final-model zero-shot suite (slow; run in the backfill phase)."""
+    run_zero_shot(run_dir, revision, "entity_tracking", FULL / "entity_tracking")
+    run_zero_shot(run_dir, revision, "comps", FULL / "comps")
+    run_reading(run_dir, revision, FULL / "reading" / "reading_data.csv")
+
+
+def full(run_dir: Path, revision: str = "chck_50M"):
+    """Final-model zero-shot suite available without credentials (EWoK full is gated: see DECISIONS)."""
+    full_blimp(run_dir, revision)
     run_zero_shot(run_dir, revision, "entity_tracking", FULL / "entity_tracking")
     run_zero_shot(run_dir, revision, "comps", FULL / "comps")
     run_reading(run_dir, revision, FULL / "reading" / "reading_data.csv")
@@ -189,7 +204,7 @@ def aoa(run_dir: Path, steps: list[str] | None = None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["fast", "fast_all", "full", "aoa"])
+    ap.add_argument("mode", choices=["fast", "fast_all", "full", "full_blimp", "full_extra", "aoa"])
     ap.add_argument("--run", required=True, type=Path)
     ap.add_argument("--revision", default=None)
     a = ap.parse_args()
@@ -205,6 +220,10 @@ def main():
             fast(run, rev)
     elif a.mode == "full":
         full(run, a.revision or "chck_50M")
+    elif a.mode == "full_blimp":
+        full_blimp(run, a.revision or "chck_50M")
+    elif a.mode == "full_extra":
+        full_extra(run, a.revision or "chck_50M")
     elif a.mode == "aoa":
         aoa(run)
     print(json.dumps({"mode": a.mode, "run": str(run), "seconds": time.time() - t0}))

@@ -359,6 +359,15 @@ def train(cfg: dict, bench_steps: int = 0) -> dict:
                     t_last_state = time.time()
                     log.info(f"CHECKPOINT {name} at words {st['words_seen']:,}")
 
+            # early stop (smoke tests / LR sanity check only; the LR schedule is still the full-run one)
+            if cfg.get("stop_at_words") and st["words_seen"] >= cfg["stop_at_words"]:
+                st["wall_time"] = time.time() - run_t0
+                save_state()
+                save_checkpoint(model, hf_tok, run_dir / "stop", meta_now(), "float32")
+                log.info(f"STOP at words {st['words_seen']:,} (stop_at_words={cfg['stop_at_words']:,})")
+                mf.close()
+                return {**meta_now(), "stopped": True, "last_loss": tot_l}
+
             if time.time() - t_last_state > cfg["state_every_min"] * 60:
                 st["wall_time"] = time.time() - run_t0
                 save_state()
@@ -399,6 +408,9 @@ def main():
     ap.add_argument("--condition")
     ap.add_argument("--teacher_path")
     ap.add_argument("--n_epochs", type=int)
+    ap.add_argument("--stop_at_words", type=int)
+    ap.add_argument("--log_every", type=int)
+    ap.add_argument("--seed", type=int)
     a = ap.parse_args()
     over = {k: v for k, v in vars(a).items() if k not in ("config", "bench_steps")}
     cfg = load_cfg(a.config, over)

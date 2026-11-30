@@ -1,0 +1,18 @@
+TEMPERATURE: 1.00
+
+### FIELD ACCURACY
+supplement: 73.51
+
+### UID ACCURACY
+qa_congruence_easy: 54.69
+turn_taking: 61.43
+subject_aux_inversion: 81.43
+qa_congruence_tricky: 39.39
+hypernym: 49.29
+
+### LINGUISTICS_TERM ACCURACY
+supplement: 73.51
+
+### AVERAGE ACCURACY
+57.25
+

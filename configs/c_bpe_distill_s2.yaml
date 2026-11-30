@@ -1,0 +1,20 @@
+run_name: c_bpe_distill_s2
+role: student
+condition: distill
+tokenizer: bpe
+seed: 2
+lr: 0.0006
+micro_batch: 8
+alpha: 0.5
+temperature: 2.0
+teacher_path: runs/teacher_bpe/final
+batch_size: 16
+warmup_words: 1000000
+min_lr_ratio: 0.1
+weight_decay: 0.1
+betas:
+- 0.9
+- 0.95
+grad_clip: 1.0
+dropout: 0.1
+amp: none

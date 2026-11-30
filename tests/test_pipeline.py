@@ -212,3 +212,36 @@ def test_eval_pipeline_loads_our_checkpoint(tmp_path):
         t2 = AutoTokenizer.from_pretrained(str(run), revision="chck_1M")
     assert m2.dtype == torch.float32
     assert t2.bos_token == "<s>"
+
+
+# ----------------------------------------------------------------------------- held-out surprisal
+@pytest.mark.parametrize("n_tok", [5, 511, 512, 1300])
+def test_windows_score_every_token_once(n_tok):
+    from src.eval_surprisal import build_windows
+    wins = build_windows(np.arange(n_tok) + 10, bos=1)
+    scored = []
+    for w, start, first in wins:
+        assert len(w) <= 512
+        scored += list(range(start + first, start + len(w)))
+        if start > 0:
+            assert first >= 256  # every later-window target has >= 256 tokens of context
+    assert scored == list(range(1, n_tok + 1))
+
+
+def test_token_surprisals_match_full_context_for_short_doc():
+    from src.eval_surprisal import token_surprisals
+    m = build_model("tiny", 1, 2, 3, seed=0, vocab_size=50).eval()
+    doc = np.random.default_rng(0).integers(5, 50, 100)
+    s = token_surprisals(m, doc, 1, torch.device("cpu"))
+    x = torch.tensor(np.concatenate([[1], doc]))[None]
+    with torch.no_grad():
+        lp = torch.log_softmax(m(input_ids=x).logits[0, :-1], -1)
+    ref = (-lp.gather(-1, x[0, 1:, None]).squeeze(-1) / np.log(2)).numpy()
+    assert np.allclose(s, ref, atol=1e-5)
+
+
+def test_type_key_and_bins():
+    from src.eval_surprisal import bin_of, type_key
+    assert type_key("Dog.") == "dog" and type_key("\"Hello,") == "hello" and type_key("--") == ""
+    assert type_key("don't") == "don't"
+    assert bin_of(0) == "0" and bin_of(10) == "1-10" and bin_of(11) == "11-100" and bin_of(1001) == ">1k"

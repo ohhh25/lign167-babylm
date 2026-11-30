@@ -1,0 +1,95 @@
+TEMPERATURE: 1.00
+
+### FIELD ACCURACY
+syntax: 60.33
+syntax/semantics: 61.40
+semantics: 59.58
+morphology: 78.36
+
+### UID ACCURACY
+ellipsis_n_bar_2: 66.79
+principle_A_case_2: 70.93
+existential_there_quantifiers_1: 97.20
+causative: 58.07
+distractor_agreement_relative_clause: 31.00
+anaphor_number_agreement: 94.52
+wh_vs_that_no_gap: 93.96
+animate_subject_trans: 85.16
+superlative_quantifiers_1: 81.82
+determiner_noun_agreement_irregular_2: 79.15
+only_npi_scope: 58.42
+irregular_plural_subject_verb_agreement_1: 71.39
+sentential_negation_npi_scope: 19.86
+principle_A_reconstruction: 38.68
+left_branch_island_simple_question: 40.69
+passive_1: 83.21
+drop_argument: 70.76
+existential_there_quantifiers_2: 29.86
+determiner_noun_agreement_with_adj_2: 85.97
+wh_island: 60.62
+ellipsis_n_bar_1: 52.87
+principle_A_case_1: 100.00
+superlative_quantifiers_2: 76.98
+inchoative: 41.99
+wh_questions_subject_gap: 87.08
+adjunct_island: 74.68
+complex_NP_island: 37.12
+wh_vs_that_with_gap: 20.67
+irregular_plural_subject_verb_agreement_2: 80.16
+determiner_noun_agreement_irregular_1: 75.04
+expletive_it_object_raising: 68.25
+wh_questions_subject_gap_long_distance: 94.40
+coordinate_structure_constraint_complex_left_branch: 28.15
+only_npi_licensor_present: 81.07
+determiner_noun_agreement_with_adjective_1: 82.85
+passive_2: 78.96
+regular_plural_subject_verb_agreement_1: 77.42
+determiner_noun_agreement_with_adj_irregular_2: 80.00
+animate_subject_passive: 65.81
+npi_present_1: 26.40
+irregular_past_participle_adjectives: 98.13
+tough_vs_raising_1: 24.26
+sentential_negation_npi_licensor_present: 99.35
+existential_there_object_raising: 70.81
+wh_vs_that_with_gap_long_distance: 10.77
+sentential_subject_island: 32.15
+intransitive: 60.37
+principle_A_domain_3: 55.90
+principle_A_domain_1: 97.70
+determiner_noun_agreement_1: 89.34
+left_branch_island_echo_question: 47.41
+anaphor_gender_agreement: 86.41
+irregular_past_participle_verbs: 88.00
+tough_vs_raising_2: 80.87
+matrix_question_npi_licensor_present: 15.07
+npi_present_2: 25.82
+determiner_noun_agreement_with_adj_irregular_1: 77.58
+regular_plural_subject_verb_agreement_2: 74.92
+wh_vs_that_no_gap_long_distance: 96.46
+existential_there_subject_raising: 72.29
+transitive: 70.97
+distractor_agreement_relational_noun: 33.38
+principle_A_c_command: 47.36
+wh_questions_object_gap: 62.40
+coordinate_structure_constraint_object_extraction: 54.58
+principle_A_domain_2: 57.49
+determiner_noun_agreement_2: 92.37
+
+### LINGUISTICS_TERM ACCURACY
+ellipsis: 59.94
+binding: 66.48
+quantifiers: 71.89
+argument_structure: 66.49
+subject_verb_agreement: 62.02
+anaphor_agreement: 90.38
+filler_gap_dependency: 65.84
+s-selection: 75.63
+determiner_noun_agreement: 83.34
+npi_licensing: 46.41
+island_effects: 47.09
+control_raising: 62.69
+irregular_forms: 93.12
+
+### AVERAGE ACCURACY
+65.23
+
