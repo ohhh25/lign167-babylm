@@ -1,0 +1,332 @@
+{
+  "bpe": {
+    "vocab_size": 16384,
+    "train": {
+      "n_docs": 22641,
+      "n_tokens": 14643152,
+      "n_words": 9795145,
+      "fertility_tokens_per_word": 1.494939789048554
+    },
+    "val": {
+      "n_docs": 462,
+      "n_tokens": 307920,
+      "n_words": 204855,
+      "fertility_tokens_per_word": 1.5031119572380465
+    },
+    "segmentations": {
+      "unhappiness": [
+        "",
+        "un",
+        "ha",
+        "pp",
+        "iness"
+      ],
+      "unbelievable": [
+        "",
+        "un",
+        "belie",
+        "vable"
+      ],
+      "teachers": [
+        "",
+        "teachers"
+      ],
+      "walked": [
+        "",
+        "walked"
+      ],
+      "walking": [
+        "",
+        "walking"
+      ],
+      "nationalization": [
+        "",
+        "national",
+        "ization"
+      ],
+      "rethinking": [
+        "",
+        "re",
+        "th",
+        "inking"
+      ],
+      "carefully": [
+        "",
+        "carefully"
+      ],
+      "children's": [
+        "",
+        "children",
+        "'s"
+      ],
+      "doggies": [
+        "",
+        "dogg",
+        "ies"
+      ],
+      "butterflies": [
+        "",
+        "butterflies"
+      ],
+      "uncomfortable": [
+        "",
+        "uncomfortable"
+      ],
+      "misunderstanding": [
+        "",
+        "misunder",
+        "standing"
+      ],
+      "happily": [
+        "",
+        "happily"
+      ],
+      "played": [
+        "",
+        "played"
+      ],
+      "goes": [
+        "",
+        "goes"
+      ],
+      "went": [
+        "",
+        "went"
+      ],
+      "mommy": [
+        "",
+        "mommy"
+      ],
+      "kitty": [
+        "",
+        "kitty"
+      ],
+      "antidisestablishmentarianism": [
+        "",
+        "ant",
+        "id",
+        "is",
+        "est",
+        "ab",
+        "lish",
+        "ment",
+        "ari",
+        "an",
+        "ism"
+      ]
+    },
+    "sentences": {
+      "The keys to the cabinet are on the table.": [
+        "The",
+        "keys",
+        "to",
+        "the",
+        "cabinet",
+        "are",
+        "on",
+        "the",
+        "table",
+        "."
+      ],
+      "Mommy, can I have more tapioca please?": [
+        "Mommy",
+        ",",
+        "can",
+        "I",
+        "have",
+        "more",
+        "tapioca",
+        "please",
+        "?"
+      ],
+      "She was unhappily rethinking her unbelievable mistakes.": [
+        "She",
+        "was",
+        "un",
+        "ha",
+        "pp",
+        "ily",
+        "re",
+        "th",
+        "inking",
+        "her",
+        "un",
+        "belie",
+        "vable",
+        "mistakes",
+        "."
+      ]
+    }
+  },
+  "unigram": {
+    "vocab_size": 16384,
+    "train": {
+      "n_docs": 22641,
+      "n_tokens": 17970177,
+      "n_words": 9795145,
+      "fertility_tokens_per_word": 1.8346004066300192
+    },
+    "val": {
+      "n_docs": 462,
+      "n_tokens": 378107,
+      "n_words": 204855,
+      "fertility_tokens_per_word": 1.8457299065192454
+    },
+    "segmentations": {
+      "unhappiness": [
+        "",
+        "unhapp",
+        "iness"
+      ],
+      "unbelievable": [
+        "",
+        "unbelievabl",
+        "e"
+      ],
+      "teachers": [
+        "",
+        "teacher",
+        "s"
+      ],
+      "walked": [
+        "",
+        "walk",
+        "ed"
+      ],
+      "walking": [
+        "",
+        "walking"
+      ],
+      "nationalization": [
+        "",
+        "national",
+        "ization"
+      ],
+      "rethinking": [
+        "",
+        "",
+        "re",
+        "think",
+        "ing"
+      ],
+      "carefully": [
+        "",
+        "careful",
+        "ly"
+      ],
+      "children's": [
+        "",
+        "children",
+        "'s"
+      ],
+      "doggies": [
+        "",
+        "doggie",
+        "s"
+      ],
+      "butterflies": [
+        "",
+        "butterfl",
+        "ies"
+      ],
+      "uncomfortable": [
+        "",
+        "uncomfortabl",
+        "e"
+      ],
+      "misunderstanding": [
+        "",
+        "",
+        "misunderstanding"
+      ],
+      "happily": [
+        "",
+        "happi",
+        "ly"
+      ],
+      "played": [
+        "",
+        "played"
+      ],
+      "goes": [
+        "",
+        "goes"
+      ],
+      "went": [
+        "",
+        "went"
+      ],
+      "mommy": [
+        "",
+        "momm",
+        "y"
+      ],
+      "kitty": [
+        "",
+        "kitty"
+      ],
+      "antidisestablishmentarianism": [
+        "",
+        "anti",
+        "d",
+        "is",
+        "est",
+        "a",
+        "bli",
+        "s",
+        "h",
+        "ment",
+        "ari",
+        "a",
+        "nism"
+      ]
+    },
+    "sentences": {
+      "The keys to the cabinet are on the table.": [
+        "The",
+        "keys",
+        "to",
+        "the",
+        "cabinet",
+        "are",
+        "",
+        "on",
+        "the",
+        "table",
+        "."
+      ],
+      "Mommy, can I have more tapioca please?": [
+        "Mommy",
+        ",",
+        "can",
+        "",
+        "I",
+        "have",
+        "more",
+        "tapi",
+        "oca",
+        "please",
+        "?"
+      ],
+      "She was unhappily rethinking her unbelievable mistakes.": [
+        "She",
+        "was",
+        "unhapp",
+        "ily",
+        "",
+        "re",
+        "think",
+        "ing",
+        "her",
+        "unbelievabl",
+        "e",
+        "mistakes",
+        "."
+      ]
+    }
+  },
+  "vocab_overlap": {
+    "shared_types": 7990,
+    "jaccard": 0.3224634756638954
+  }
+}
