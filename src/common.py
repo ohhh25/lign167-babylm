@@ -54,3 +54,32 @@ def count_words(text: str) -> int:
 def ckpt_name(words: int) -> str:
     """Official BabyLM revision naming: chck_<N>M."""
     return f"chck_{words // 1_000_000}M"
+
+
+FINAL_ALIAS = "chck_50M"  # the final checkpoint (after 5 epochs, ~48.97M words) lives in final/
+
+
+def resolve_ckpt(run_dir: Path, rev: str) -> Path | None:
+    """Folder holding checkpoint `rev` of a run, or None.
+
+    `chck_50M` is the final model: on macOS/Linux it is a symlink to final/, on Windows (where
+    symlinks usually need admin rights) it is resolved to final/ here.
+    """
+    p = Path(run_dir) / rev
+    if p.is_dir():
+        return p
+    if rev == FINAL_ALIAS and (Path(run_dir) / "final").is_dir():
+        return Path(run_dir) / "final"
+    return None
+
+
+def best_device(prefer: str | None = None):
+    """CUDA > MPS > CPU (or `prefer` if given, e.g. from an env var)."""
+    import torch
+    if prefer:
+        return torch.device(prefer)
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")

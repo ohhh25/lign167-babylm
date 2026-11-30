@@ -1,13 +1,14 @@
 # PROGRESS
 
-## PAUSED: waiting for a proper charger (2026-11-30 14:15 PST, Lukas's request)
-- Cause: AC charger supplies **8 W**, battery 8% (condition "Service Recommended"); GPU throttled to ~1.5k tok/s vs 11.2k measured.
-- All processes stopped (orchestrator, training, AoA worker). Nothing running.
-- Resume point: `a_bpe_hard_s0` at step 184 / 1,004,056 words (state saved with `chck_1M`). Steps 184-280 trained while throttled are discarded and will be redone (their rows remain in `metrics.csv`; analysis keeps the last row per step).
-- **To resume** (with the MacBook's own >= 67 W charger connected directly): `bash scripts/resume.sh` (prints the charger wattage and warns if < 60 W), or ask Claude to resume.
-- Schedule: full plan needs ~53 h at full speed + 15% buffer = ~61 h; deadline minus 10 h reserve = Thu 13:59. Latest start that keeps the full plan: ~**Tue Dec 1, 01:00**. Later than that, the backfill evals get cut first, then a seed-2 decision is needed.
+## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
+- Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
+- Repo: private GitHub repo under `ohhh25`; collaborator invite for the groupmate (kimkaeel@gmail.com) pending their GitHub username.
+- Code made cross-platform: CUDA > MPS > CPU everywhere; Windows-safe final checkpoint (`chck_50M` resolved to `final/` without symlinks); Python launchers `scripts/start_all.py`, `stop_all.py`, `status.py`, `bench.py`, `smoke_resume.py`, `download.py`, `verify_data.py` (data checksums in `data_checksums.json`); precision `amp` option adds `tf32`. 29 tests pass on the Mac.
+- Mac partial run `a_bpe_hard_s0` (184 steps) is discarded; nothing else needs to be transferred (data regenerates byte-identically; checksum-verified).
+- **Next (on the PC):** HANDOFF steps 1-5: env, download, data + checksum, tests, smoke test, `bench.py` -> feasibility gate + choose one precision for all runs -> `make_configs.py` -> commit -> `start_all.py`.
+- Schedule: at Mac speed the plan needed ~61 h with buffer; the latest start for that was Tue Dec 1 01:00. A faster GPU moves that later; re-plan in `COMPUTE_PLAN.md` from the PC benchmark.
 
-## Current status (2026-11-30 14:10 PST)
+## Status before handoff (2026-11-30 14:10 PST, superseded)
 - **Running** (detached, resumable):
   - Orchestrator: PID see `runs/orchestrator_status.json`; log `runs/orchestrator.log`; currently training `a_bpe_hard_s0` (log `runs/a_bpe_hard_s0/train.log`, ETA ~15:55).
   - AoA worker (CPU): log `runs/aoa_worker.log`; waits for finished runs.

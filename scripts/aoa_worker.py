@@ -1,11 +1,12 @@
 """CPU worker for the official AoA evaluation, running alongside GPU training.
 
-    nohup ~/anaconda3/envs/lign167-babylm/bin/python scripts/aoa_worker.py > runs/aoa_worker.log 2>&1 &
+    python scripts/start_all.py   (starts it together with the orchestrator)
 
-Polls for finished runs (runs/<run>/DONE) in plan order and runs src.eval_official aoa on the CPU
-with 4 threads (measured: ~5% training slowdown, ~150 s per student checkpoint). Resumable: the
-official extractor writes a per-checkpoint resume file, and finished runs (aoa_score.json) are
-skipped. Exits when all planned runs have an AoA score.
+Polls for finished runs (runs/<run>/DONE) in plan order and runs src.eval_official aoa.
+Device: AOA_DEVICE env var if set; otherwise the CPU on a Mac (MPS is busy training; measured ~5%
+training slowdown, ~150 s per student checkpoint) and the GPU on a CUDA machine (CUDA shares the GPU
+between processes; AoA is light). Resumable: the official extractor writes a per-checkpoint resume
+file, and finished runs (aoa_score.json) are skipped. Exits when all planned runs have an AoA score.
 """
 from __future__ import annotations
 
@@ -18,7 +19,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from orchestrate import PLAN, ROOT, RES, RUNS, log  # noqa: E402
 
-ENV = {**os.environ, "EVAL_DEVICE": "cpu", "OMP_NUM_THREADS": "4", "PYTORCH_ENABLE_MPS_FALLBACK": "1"}
+def _aoa_device() -> str:
+    if os.environ.get("AOA_DEVICE"):
+        return os.environ["AOA_DEVICE"]
+    import torch
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+ENV = {**os.environ, "EVAL_DEVICE": _aoa_device(), "OMP_NUM_THREADS": "4",
+       "PYTORCH_ENABLE_MPS_FALLBACK": "1", "PYTHONUTF8": "1"}
+PRUNE_BELOW_FREE_GB = 60  # only delete evaluated teacher intermediates if disk is tight
 
 
 def aoa_done(run: str) -> bool:
@@ -26,7 +36,7 @@ def aoa_done(run: str) -> bool:
 
 
 def main() -> None:
-    log(f"aoa worker start pid={os.getpid()}")
+    log(f"aoa worker start pid={os.getpid()} device={ENV['EVAL_DEVICE']}")
     fails: dict[str, int] = {}
     while True:
         todo = [r for r in PLAN if not aoa_done(r)]
@@ -51,7 +61,12 @@ def main() -> None:
         else:
             log(f"AOA DONE {run}")
             if run.startswith("teacher"):
-                prune_teacher(run)
+                import shutil
+                free_gb = shutil.disk_usage(RUNS).free / 1e9
+                if free_gb < PRUNE_BELOW_FREE_GB:
+                    prune_teacher(run)
+                else:
+                    log(f"keeping {run} intermediates (free {free_gb:.0f} GB >= {PRUNE_BELOW_FREE_GB} GB)")
 
 
 def prune_teacher(run: str) -> None:

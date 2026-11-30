@@ -1,6 +1,8 @@
 # Setup and reproduction
 
-Tested on: MacBook Pro M1 Pro, 16 GB, macOS, PyTorch MPS. CUDA works too (the trainer uses MPS if available, else CPU; to use CUDA, change `device()` in `src/train.py`).
+**Running on the NVIDIA PC: follow `HANDOFF.md`** (step-by-step, Windows/Linux). This file is the general reference.
+
+Device is chosen automatically: CUDA > MPS > CPU (`TRAIN_DEVICE` / `EVAL_DEVICE` env vars override). Developed on a MacBook Pro M1 Pro (MPS); runs on NVIDIA GPUs (Windows/Linux).
 
 ## 1. Environment
 ```bash
@@ -13,6 +15,7 @@ python -c "import torch; print(torch.backends.mps.is_available())"
 ```
 
 ## 2. External code and data (not committed)
+`python scripts/download.py` does all of this; then `python scripts/verify_data.py` after step 3. Manual equivalent:
 ```bash
 mkdir -p external && cd external
 git clone https://github.com/babylm-org/babylm-eval.git && (cd babylm-eval && git checkout 6f825c291e2c4c78ad33b1935fd64d45f52642dc)
@@ -38,9 +41,10 @@ python -m pytest -q tests
 ## 4. Training and evaluation
 ```bash
 python scripts/make_configs.py <student_lr> <teacher_lr>      # configs/*.yaml
-# everything, in the planned order, resumable:
-nohup caffeinate -dimsu python scripts/orchestrate.py > runs/orchestrator.log 2>&1 &
-nohup python scripts/aoa_worker.py > runs/aoa_worker.log 2>&1 &   # AoA on CPU, in parallel
+# everything, in the planned order, resumable (any OS; keeps the machine awake):
+python scripts/start_all.py      # orchestrator + AoA worker, detached
+python scripts/status.py         # status
+python scripts/stop_all.py       # pause (resume with start_all.py)
 # a single run (resumes automatically if runs/<name>/state/latest.pt exists):
 python -m src.train --config configs/a_bpe_hard_s0.yaml
 ```

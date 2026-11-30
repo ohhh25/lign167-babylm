@@ -245,3 +245,28 @@ def test_type_key_and_bins():
     assert type_key("Dog.") == "dog" and type_key("\"Hello,") == "hello" and type_key("--") == ""
     assert type_key("don't") == "don't"
     assert bin_of(0) == "0" and bin_of(10) == "1-10" and bin_of(11) == "11-100" and bin_of(1001) == ">1k"
+
+
+@pytest.mark.skipif(not HAVE_TOK, reason="tokenizers not trained yet")
+def test_final_checkpoint_resolves_without_symlink(tmp_path):
+    """Windows case: run/final exists but no chck_50M symlink -> still found by evals."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from src.common import resolve_ckpt
+    from src.eval_official import available_revisions, resolve_revision_patch
+    from src.train import save_checkpoint
+    tok = AutoTokenizer.from_pretrained(TOK_DIR / "bpe")
+    m = build_model("tiny", tok.bos_token_id, tok.eos_token_id, tok.pad_token_id, seed=0, vocab_size=len(tok))
+    run = tmp_path / "run"
+    save_checkpoint(m, tok, run / "final", {"words_seen": 1}, "float32")
+    save_checkpoint(m, tok, run / "chck_1M", {"words_seen": 1}, "float16")
+    assert resolve_ckpt(run, "chck_50M") == run / "final"
+    assert resolve_ckpt(run, "chck_2M") is None
+    assert available_revisions(run) == ["chck_1M", "chck_50M"]
+    with resolve_revision_patch():
+        m2 = AutoModelForCausalLM.from_pretrained(str(run), revision="chck_50M")
+    assert m2.dtype == torch.float32
+
+
+def test_best_device_override():
+    from src.common import best_device
+    assert best_device("cpu").type == "cpu"

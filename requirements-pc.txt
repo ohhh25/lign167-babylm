@@ -1,0 +1,22 @@
+# Install torch==2.15.0 with CUDA first (see HANDOFF.md), then: pip install -r requirements-pc.txt
+accelerate==1.16.0
+datasets==5.2.0
+huggingface_hub==2.5.0
+jupyter==1.1.1
+lm_eval==0.4.13
+matplotlib==3.11.2
+nbconvert==7.17.2
+nltk==3.10.4
+numpy==2.4.6
+pandas==3.1.2
+pytest==9.2.0
+PyYAML==6.0.4
+safetensors==0.8.0
+scikit-learn==1.9.1
+scipy==1.17.1
+seaborn==0.13.2
+statsmodels==0.15.0
+tokenizers==0.23.3
+tqdm==4.70.1
+transformers==5.24.1
+psutil==7.2.2

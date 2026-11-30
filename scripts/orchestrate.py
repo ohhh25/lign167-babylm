@@ -1,8 +1,8 @@
 """Resumable orchestrator: trains all runs in the CLAUDE.md run order, one at a time on the GPU,
 and runs the GPU evaluations for each run as soon as it finishes.
 
-    nohup caffeinate -dimsu ~/anaconda3/envs/lign167-babylm/bin/python scripts/orchestrate.py \
-        > runs/orchestrator.log 2>&1 &
+    python scripts/start_all.py        # starts this + the AoA worker detached (any OS)
+    python scripts/orchestrate.py      # or run it in the foreground
 
 Safe to kill and restart at any time: training resumes from runs/<run>/state/latest.pt and every
 evaluation step is skipped if its output already exists. AoA runs separately on the CPU
@@ -28,7 +28,9 @@ PY = sys.executable
 RUNS = ROOT / "runs"
 RES = ROOT / "results"
 STATUS = RUNS / "orchestrator_status.json"
-ENV = {**os.environ, "PYTORCH_ENABLE_MPS_FALLBACK": "1"}
+ENV = {**os.environ, "PYTORCH_ENABLE_MPS_FALLBACK": "1", "PYTHONUTF8": "1"}
+sys.path.insert(0, str(ROOT))
+from src.common import resolve_ckpt  # noqa: E402
 
 PLAN = [
     "a_bpe_hard_s0", "b_unigram_hard_s0",
@@ -126,7 +128,7 @@ def evals(run: str, all_ckpts: bool) -> None:
         log(f"EVAL full_blimp {run}")
         if sh([PY, "-m", "src.eval_official", "full_blimp", "--run", f"runs/{run}"], elog) == 0:
             marker.write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
-    revs = [r for r in CKPTS if (rd / r).exists()] if all_ckpts else ["chck_50M"]
+    revs = [r for r in CKPTS if resolve_ckpt(rd, r) is not None] if all_ckpts else ["chck_50M"]
     for rev in revs:
         if not surprisal_done(run, rev):
             sh([PY, "-m", "src.eval_surprisal", "--run", f"runs/{run}", "--revision", rev], elog)
@@ -135,8 +137,19 @@ def evals(run: str, all_ckpts: bool) -> None:
     log(f"EVAL DONE {run} (all_ckpts={all_ckpts})")
 
 
+def keep_awake() -> None:
+    """Stop the OS from sleeping while this process lives (macOS: caffeinate; Windows: API call)."""
+    if sys.platform == "darwin":
+        subprocess.Popen(["caffeinate", "-dimsu", "-w", str(os.getpid())])
+    elif sys.platform == "win32":
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+
+
 def main() -> None:
-    log(f"orchestrator start pid={os.getpid()}")
+    log(f"orchestrator start pid={os.getpid()} platform={sys.platform}")
+    keep_awake()
     for run in PLAN:
         if not (ROOT / "configs" / f"{run}.yaml").exists():
             log(f"missing config for {run}; stopping")

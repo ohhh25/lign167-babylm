@@ -47,7 +47,7 @@ def main():
     inter = len(vocabs["bpe"] & vocabs["unigram"])
     stats["vocab_overlap"] = {"shared_types": inter, "jaccard": inter / len(vocabs["bpe"] | vocabs["unigram"])}
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "tokenizer_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False))
+    (RESULTS_DIR / "tokenizer_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
 
     lines = ["# Tokenizer statistics", "",
              "| tokenizer | vocab | train tokens | train words | fertility (tok/word) train | val tokens | val words | fertility val |",
@@ -69,7 +69,7 @@ def main():
         lines.append(f"- `{s}`")
         for k in ["bpe", "unigram"]:
             lines.append(f"  - {k}: `{'|'.join(stats[k]['sentences'][s])}`")
-    (RESULTS_DIR / "tokenizer_stats.md").write_text("\n".join(lines) + "\n")
+    (RESULTS_DIR / "tokenizer_stats.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

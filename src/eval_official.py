@@ -28,7 +28,7 @@ from pathlib import Path
 
 import torch
 
-from .common import CHECKPOINT_WORDS, EVAL_REPO, RESULTS_DIR, ckpt_name
+from .common import CHECKPOINT_WORDS, EVAL_REPO, RESULTS_DIR, best_device, ckpt_name, resolve_ckpt
 
 if str(EVAL_REPO) not in sys.path:
     sys.path.insert(0, str(EVAL_REPO))
@@ -39,22 +39,19 @@ FULL = EVAL_REPO / "evaluation_data" / "full_eval"
 
 
 def _dev() -> torch.device:
-    """MPS by default; EVAL_DEVICE=cpu forces CPU (used to run evals alongside GPU training)."""
-    forced = os.environ.get("EVAL_DEVICE")
-    if forced:
-        return torch.device(forced)
-    return torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
+    """CUDA > MPS > CPU; EVAL_DEVICE (e.g. cpu) overrides (used to run evals alongside GPU training)."""
+    return best_device(os.environ.get("EVAL_DEVICE"))
 
 
 def _fix(path, kwargs, is_model: bool):
     rev = kwargs.get("revision")
     p = Path(str(path))
     if p.is_dir() and rev is not None:
-        sub = p / rev
-        if sub.is_dir():
+        sub = resolve_ckpt(p, rev)
+        if sub is not None:
             path = str(sub)
         elif rev != "main":
-            raise FileNotFoundError(f"no local checkpoint {sub}")
+            raise FileNotFoundError(f"no local checkpoint {p / rev}")
         kwargs = {k: v for k, v in kwargs.items() if k != "revision"}
     if is_model:
         kwargs.pop("torch_dtype", None)
@@ -158,7 +155,12 @@ def full(run_dir: Path, revision: str = "chck_50M"):
 
 
 def available_revisions(run_dir: Path) -> list[str]:
-    return [ckpt_name(w) for w in CHECKPOINT_WORDS if (run_dir / ckpt_name(w) / "config.json").exists()]
+    out = []
+    for w in CHECKPOINT_WORDS:
+        d = resolve_ckpt(run_dir, ckpt_name(w))
+        if d is not None and (d / "config.json").exists():
+            out.append(ckpt_name(w))
+    return out
 
 
 def aoa(run_dir: Path, steps: list[str] | None = None):

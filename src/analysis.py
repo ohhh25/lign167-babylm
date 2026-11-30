@@ -109,7 +109,7 @@ def blimp_item_correct(run: str, rev: str = "chck_50M", dataset: str = "blimp_fi
     preds = json.loads(p.read_text())
     out = {}
     for uid, v in preds.items():
-        gold = [json.loads(l)["sentence_good"] for l in open(BLIMP_DIR / f"{uid}.jsonl")]
+        gold = [json.loads(l)["sentence_good"] for l in open(BLIMP_DIR / f"{uid}.jsonl", encoding="utf-8")]
         arr = np.zeros(len(gold), dtype=bool)
         for q in v["predictions"]:
             i = int(q["id"].rsplit("_", 1)[1])
@@ -121,7 +121,7 @@ def blimp_item_correct(run: str, rev: str = "chck_50M", dataset: str = "blimp_fi
 def blimp_uid_terms() -> dict[str, str]:
     m = {}
     for f in BLIMP_DIR.glob("*.jsonl"):
-        first = json.loads(open(f).readline())
+        first = json.loads(open(f, encoding="utf-8").readline())
         m[f.stem] = first["linguistics_term"]
     return m
 
@@ -344,7 +344,7 @@ def to_md(df: pd.DataFrame, path: Path, floatfmt: str = ".3f") -> None:
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     for _, r in d.iterrows():
         lines.append("| " + " | ".join(str(r[c]) for c in cols) + " |")
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------- figures

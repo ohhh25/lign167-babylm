@@ -1,15 +1,22 @@
 """Print a one-screen status of all runs:  python scripts/status.py"""
 import json
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from orchestrate import PLAN, RES, RUNS  # noqa: E402
 
-procs = subprocess.run(["pgrep", "-fl", "orchestrate|aoa_worker|src.train|src.eval"], capture_output=True, text=True).stdout
-print("processes:\n  " + "\n  ".join(l[:110] for l in procs.strip().splitlines()) if procs.strip() else "processes: NONE RUNNING")
+import psutil  # noqa: E402
+procs = []
+for p in psutil.process_iter(["pid", "cmdline"]):
+    try:
+        cmd = " ".join(p.info["cmdline"] or [])
+        if any(k in cmd for k in ["orchestrate", "aoa_worker", "src.train", "src.eval"]) and "status.py" not in cmd:
+            procs.append(f"{p.info['pid']} {cmd[:110]}")
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        pass
+print("processes:\n  " + "\n  ".join(procs) if procs else "processes: NONE RUNNING")
 st = RUNS / "orchestrator_status.json"
 if st.exists():
     print("orchestrator:", st.read_text().replace("\n", " "))

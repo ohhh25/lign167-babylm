@@ -7,7 +7,7 @@ Run the tests first: `python -m pytest -q tests` (all must pass).
 
 | File | What it does | Owner | Must review |
 |---|---|---|---|
-| `src/common.py` | Constants shared by every run: dataset revision, seeds, vocab size, epochs, checkpoint schedule, the word-count definition | everyone | `count_words`, `CHECKPOINT_WORDS`, budget constants |
+| `src/common.py` | Constants shared by every run: dataset revision, seeds, vocab size, epochs, checkpoint schedule, the word-count definition; device choice; final-checkpoint resolution | everyone | `count_words`, `CHECKPOINT_WORDS`, budget constants, `resolve_ckpt` |
 | `src/data.py` | Documents, 2% validation split, per-token word attribution, epoch streams (data order) | **Vanessa** | `build_documents`, `split_documents`, `words_per_token`, `EpochStream.blocks` |
 | `src/tokenizer_train.py` | Trains BPE and Unigram with identical normalizer / pre-tokenizer / specials | **Xiuwen** | `shared_components`, `build_untrained` (trainer settings), `finalize` |
 | `src/prepare.py` | Encodes splits; tokenizer statistics and example segmentations | Vanessa, Xiuwen | `main` |
@@ -20,8 +20,10 @@ Run the tests first: `python -m pytest -q tests` (all must pass).
 | `scripts/orchestrate.py` | Runs all 14 trainings in order + GPU evals; resumable | Lukas | `PLAN`, `evals` |
 | `scripts/aoa_worker.py` | AoA evaluation on CPU, in parallel with training | Kyle | — |
 | `scripts/make_configs.py` | Writes `configs/*.yaml` (only tokenizer / condition / seed differ) | everyone | the shared hyperparameters |
-| `scripts/lr_check.sh` | Shared student LR sanity check | Lukas | — |
-| `scripts/bench.sh`, `scripts/smoke_resume.sh` | Throughput benchmark; smoke + exact-resume test | — | — |
+| `scripts/lr_check.sh` | Shared student LR sanity check (ran on the Mac; record only) | Lukas | — |
+| `scripts/bench.py`, `scripts/smoke_resume.py` | Throughput benchmark (feasibility gate); smoke + exact-resume test | — | — |
+| `scripts/start_all.py`, `stop_all.py`, `status.py` | Start/pause/inspect everything, any OS | — | — |
+| `scripts/download.py`, `scripts/verify_data.py` | Pinned downloads; data checksum check against `data_checksums.json` | Vanessa | `verify_data.compute` |
 | `tests/test_pipeline.py` | Pytest suite (word counting, tokenizer identity, losses, overfit, checkpoint round-trip, eval loading, windows) | everyone | that the tests actually test what they claim |
 | `notebooks/analysis.ipynb` | Regenerates all tables/figures from `results/` | Kyle | — |
 

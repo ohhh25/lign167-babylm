@@ -32,8 +32,8 @@ import numpy as np
 import torch
 import yaml
 
-from .common import (CHECKPOINT_WORDS, MAX_WORDS_PER_MODEL, MAX_WORDS_TEACHER_PLUS_STUDENT, N_EPOCHS,
-                     PROC_DIR, ROOT, RUNS_DIR, SEQ_LEN, TOK_DIR, ckpt_name)
+from .common import (CHECKPOINT_WORDS, FINAL_ALIAS, MAX_WORDS_PER_MODEL, MAX_WORDS_TEACHER_PLUS_STUDENT,
+                     N_EPOCHS, PROC_DIR, ROOT, RUNS_DIR, SEQ_LEN, TOK_DIR, best_device, ckpt_name)
 from .data import EncodedSplit, EpochStream
 from .losses import ce_loss, distill_loss
 from .model import build_model, count_params
@@ -57,7 +57,7 @@ DEFAULTS = dict(
     alpha=0.5,
     temperature=2.0,
     teacher_path=None,         # for distill: path to teacher final checkpoint dir
-    amp="none",                # none | fp16 | bf16 (autocast on MPS)
+    amp="none",                # none | tf32 | fp16 | bf16. Must be the SAME for every run of the study.
     intermediate_dtype="float16",  # dtype of intermediate checkpoints; final is always float32
     save_checkpoints=True,
     state_every_min=20,
@@ -67,7 +67,23 @@ DEFAULTS = dict(
 
 # ----------------------------------------------------------------------------- utils
 def device() -> torch.device:
-    return torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
+    """CUDA > MPS > CPU; TRAIN_DEVICE env var overrides."""
+    return best_device(os.environ.get("TRAIN_DEVICE"))
+
+
+def sync(dev: torch.device) -> None:
+    if dev.type == "cuda":
+        torch.cuda.synchronize()
+    elif dev.type == "mps":
+        torch.mps.synchronize()
+
+
+def peak_mem_gb(dev: torch.device):
+    if dev.type == "cuda":
+        return torch.cuda.max_memory_allocated() / 1e9
+    if dev.type == "mps":
+        return torch.mps.driver_allocated_memory() / 1e9
+    return None
 
 
 def lr_at(words: float, total_words: float, peak: float, warmup: float, min_ratio: float) -> float:
@@ -97,6 +113,8 @@ def rng_state() -> dict:
     st = {"python": random.getstate(), "numpy": np.random.get_state(), "torch": torch.get_rng_state()}
     if torch.backends.mps.is_available():
         st["mps"] = torch.mps.get_rng_state()
+    if torch.cuda.is_available():
+        st["cuda"] = torch.cuda.get_rng_state_all()
     return st
 
 
@@ -106,6 +124,8 @@ def set_rng_state(st: dict) -> None:
     torch.set_rng_state(st["torch"])
     if "mps" in st and torch.backends.mps.is_available():
         torch.mps.set_rng_state(st["mps"])
+    if "cuda" in st and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(st["cuda"])
 
 
 def atomic_torch_save(obj, path: Path) -> None:
@@ -224,14 +244,16 @@ def train(cfg: dict, bench_steps: int = 0) -> dict:
         set_rng_state(ck["rng"])
         log.info(f"RESUMED from {latest}: {st}")
     else:
-        torch.manual_seed(cfg["seed"])  # dropout stream starts from the run seed
+        torch.manual_seed(cfg["seed"])  # dropout stream starts from the run seed (also seeds CUDA)
         if dev.type == "mps":
             torch.mps.manual_seed(cfg["seed"])
         resolved = {**cfg, "device": str(dev), "params": params, "total_words_planned": total_words,
                     "total_steps_planned": total_steps, "steps_per_epoch": steps_per_epoch,
                     "words_per_epoch": words_per_epoch, "teacher_words": teacher_words,
                     "git_commit": git_commit(), "git_dirty": git_dirty(),
-                    "torch": torch.__version__}
+                    "torch": torch.__version__,
+                    "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else str(dev),
+                    "platform": sys.platform}
         (run_dir / "config_resolved.json").write_text(json.dumps(resolved, indent=2))
         (run_dir / "git_commit.txt").write_text(resolved["git_commit"] + ("+dirty" if resolved["git_dirty"] else "") + "\n")
         log.info(f"NEW RUN {cfg['run_name']} params={params} total_words={total_words} "
@@ -245,8 +267,12 @@ def train(cfg: dict, bench_steps: int = 0) -> dict:
         mw.writerow(["global_step", "epoch", "words_seen", "tokens_seen", "lr", "loss", "ce", "kl",
                      "grad_norm", "tokens_per_s", "wall_time_s"])
 
-    amp_dtype = {"none": None, "fp16": torch.float16, "bf16": torch.bfloat16}[cfg["amp"]]
-    scaler = torch.amp.GradScaler("mps") if amp_dtype == torch.float16 else None
+    # precision: "tf32" = fp32 weights/activations with TF32 tensor-core matmuls (NVIDIA Ampere+)
+    if dev.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = cfg["amp"] == "tf32"
+        torch.backends.cudnn.allow_tf32 = cfg["amp"] == "tf32"
+    amp_dtype = {"none": None, "tf32": None, "fp16": torch.float16, "bf16": torch.bfloat16}[cfg["amp"]]
+    scaler = torch.amp.GradScaler(dev.type) if amp_dtype == torch.float16 else None
 
     def meta_now(final=False):
         return {"run_name": cfg["run_name"], "role": cfg["role"], "condition": cfg["condition"],
@@ -283,7 +309,7 @@ def train(cfg: dict, bench_steps: int = 0) -> dict:
             tot_l = tot_ce = tot_kl = 0.0
             for m in range(n_micro):
                 x = batch[m * MB:(m + 1) * MB]
-                with torch.autocast("mps", dtype=amp_dtype, enabled=amp_dtype is not None):
+                with torch.autocast(dev.type, dtype=amp_dtype, enabled=amp_dtype is not None):
                     logits = model(input_ids=x).logits
                     if teacher is not None:
                         with torch.no_grad():
@@ -315,8 +341,7 @@ def train(cfg: dict, bench_steps: int = 0) -> dict:
             tok_window += B * SEQ_LEN
 
             if bench_steps:
-                if dev.type == "mps":
-                    torch.mps.synchronize()
+                sync(dev)
                 bench_times.append(time.time() - t_step)
                 if len(bench_times) >= bench_steps:
                     steady = bench_times[5:] if len(bench_times) > 10 else bench_times
@@ -326,7 +351,7 @@ def train(cfg: dict, bench_steps: int = 0) -> dict:
                            "total_steps": total_steps, "total_words": total_words,
                            "projected_hours": total_steps * sec / 3600, "params": params,
                            "amp": cfg["amp"], "micro_batch": MB,
-                           "mps_peak_mem_gb": (torch.mps.driver_allocated_memory() / 1e9) if dev.type == "mps" else None,
+                           "peak_mem_gb": peak_mem_gb(dev), "device": str(dev),
                            "last_loss": tot_l}
                     log.info("BENCH " + json.dumps(res))
                     mf.close()
@@ -385,9 +410,12 @@ def train(cfg: dict, bench_steps: int = 0) -> dict:
     final_meta["words_planned"] = total_words
     assert st["words_seen"] == total_words, (st["words_seen"], total_words)
     save_checkpoint(model, hf_tok, run_dir / "final", final_meta, "float32")
-    link = run_dir / ckpt_name(CHECKPOINT_WORDS[-1])
+    link = run_dir / FINAL_ALIAS
     if not link.exists():
-        link.symlink_to("final")
+        try:
+            link.symlink_to("final", target_is_directory=True)
+        except OSError:
+            pass  # Windows without symlink rights: common.resolve_ckpt maps chck_50M -> final
     save_state()
     (run_dir / "DONE").write_text(json.dumps(final_meta, indent=2))
     log.info(f"DONE {cfg['run_name']} words {st['words_seen']:,} wall {st['wall_time']/3600:.2f}h")

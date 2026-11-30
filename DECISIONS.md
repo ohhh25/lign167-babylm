@@ -45,3 +45,11 @@ Terse log of design choices, fixes and deviations. Newest at the bottom of each 
 - Disk: free space hovered 30-34 GB (macOS swap grew 3.2 -> 6 GB under memory pressure). To respect "projected use <= free - 20 GB", teacher intermediate checkpoints are deleted once evaluated (AoA, fast BLiMP, bits/word all saved); every student checkpoint and both final teachers are kept. This is the mild form of Lukas's pre-approved fallback ("if still short, fall back to fewer checkpoints"). The orchestrator re-checks the projected peak before every run and stops (BLOCKED_disk) if it fails.
 - Pipeline validated on the official baseline: BLiMP 65.23, supplement 57.25 (identical to the official README; `results/official/_baseline`). Fast BLiMP 65.36, fast supplement 59.60.
 - Resume verified: a run stopped at 0.6M words and resumed matches an uninterrupted run (same losses to 4 decimals, max weight difference 2.4e-5 from MPS nondeterminism).
+
+## Handoff to an NVIDIA PC (2026-11-30)
+- Lukas paused the Mac (8 W charger, GPU throttled to ~1.5k tok/s) and moved all training to a groupmate's PC. Reason for running all 14 runs there: one machine + one precision for every cell (hardware/precision must not differ between cells).
+- Carried over from the Mac: split, tokenizers, token caches (byte-identical, `scripts/verify_data.py` + `data_checksums.json`), student LR 6e-4 (shared LR check done on MPS fp32), teacher LR 3e-4, baseline validation of the eval pipeline.
+- Precision on the PC: chosen once from `scripts/bench.py` (preference fp32 > tf32 > bf16, the most precise that fits the deadline) and used for all runs. To be logged here by whoever runs the gate.
+- Windows: no symlinks needed (`common.resolve_ckpt` maps `chck_50M` -> `final/`); subprocesses run with `PYTHONUTF8=1`.
+- AoA worker uses the GPU on CUDA machines (shared with training; light load) and the CPU on Macs; teacher intermediates are pruned only if free disk < 60 GB.
+- Repo moved from local-only git to a private GitHub repo (Lukas's decision, 2026-11-30). CLAUDE.md itself was not edited (the agent is not permitted to edit its own instruction file); its Mac-specific setup and "git local only" lines are outdated for the PC, see HANDOFF.md.

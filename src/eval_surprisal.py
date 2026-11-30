@@ -33,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .common import CHECKPOINT_WORDS, PROC_DIR, RESULTS_DIR, SEQ_LEN, ckpt_name
+from .common import CHECKPOINT_WORDS, PROC_DIR, RESULTS_DIR, SEQ_LEN, best_device, ckpt_name, resolve_ckpt
 from .data import EncodedSplit, load_split
 
 BINS = [("0", 0, 0), ("1-10", 1, 10), ("11-100", 11, 100), ("101-1k", 101, 1000), (">1k", 1001, 10**12)]
@@ -106,7 +106,8 @@ def token_surprisals(model, doc_tokens: np.ndarray, bos: int, device, batch: int
 
 def evaluate_checkpoint(ckpt_dir: Path, tokenizer_kind: str, device=None, freqs: Counter | None = None) -> dict:
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    device = device or (torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu"))
+    import os
+    device = device or best_device(os.environ.get("EVAL_DEVICE"))
     tok = AutoTokenizer.from_pretrained(ckpt_dir)
     model = AutoModelForCausalLM.from_pretrained(ckpt_dir, dtype=torch.float32).to(device).eval()
     enc = EncodedSplit.load(PROC_DIR / f"val_{tokenizer_kind}.npz")
@@ -152,7 +153,8 @@ def main():
     run = a.run.resolve()
     cfg = json.loads((run / "config_resolved.json").read_text()) if (run / "config_resolved.json").exists() else {}
     kind = cfg.get("tokenizer") or json.loads((run / "final" / "meta.json").read_text())["tokenizer"]
-    revs = [a.revision] if a.revision else [ckpt_name(w) for w in CHECKPOINT_WORDS if (run / ckpt_name(w)).exists()]
+    revs = [a.revision] if a.revision else [ckpt_name(w) for w in CHECKPOINT_WORDS
+                                            if resolve_ckpt(run, ckpt_name(w)) is not None]
     freqs = train_freqs()
     out_dir = OUT / run.name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -160,7 +162,8 @@ def main():
         f = out_dir / f"{r}.json"
         if f.exists() and not a.revision:
             continue
-        res = evaluate_checkpoint(run / r, kind, freqs=freqs)
+        res = evaluate_checkpoint(resolve_ckpt(run, r), kind, freqs=freqs)
+        res["checkpoint"] = r
         res["run"] = run.name
         f.write_text(json.dumps(res, indent=2))
         print(r, f"bpw={res['bits_per_word']:.4f}", res["bin_mean_surprisal_bits"])
