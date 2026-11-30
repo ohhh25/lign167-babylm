@@ -1,6 +1,40 @@
 # PROGRESS
 
-## BLOCKED: needs human (2026-11-30 12:15 PST): not enough free disk
+## Current status (2026-11-30 14:10 PST)
+- **Running** (detached, resumable):
+  - Orchestrator: PID see `runs/orchestrator_status.json`; log `runs/orchestrator.log`; currently training `a_bpe_hard_s0` (log `runs/a_bpe_hard_s0/train.log`, ETA ~15:55).
+  - AoA worker (CPU): log `runs/aoa_worker.log`; waits for finished runs.
+- Plan + ETAs: `COMPUTE_PLAN.md` (all 14 runs + critical evals projected to end Thu Dec 3 ~01:40; backfill ~11:20).
+- To resume after a crash/reboot: `cd project && nohup caffeinate -dimsu ~/anaconda3/envs/lign167-babylm/bin/python scripts/orchestrate.py >> runs/orchestrator.log 2>&1 &` and `nohup ~/anaconda3/envs/lign167-babylm/bin/python scripts/aoa_worker.py >> runs/aoa_worker.log 2>&1 &`.
+
+## Status log
+
+### 2026-11-30 14:10 PST: feasibility gate passed, training started
+- Done: env `lign167-babylm` (arm64, MPS OK); git repo; data split (`data/processed/split_stats.json`); BPE + Unigram tokenizers (16,384 each, identical components; `results/tokenizer_stats.md`); model/loss/trainer/eval code; 27 pytest tests pass; throughput benchmark; smoke + exact-resume test; official pipeline reproduces baseline (BLiMP 65.23 / supplement 57.25); shared LR check -> student LR 6e-4 (`DECISIONS.md`); `COMPUTE_PLAN.md`.
+- Disk: 33.4 GB free; teacher intermediates pruned after evaluation (see DECISIONS); guard in orchestrator.
+- Next: orchestrator runs everything in order; I check in, evaluate, and fill results/RESULTS_NOTES.md as runs finish.
+- Issues: none blocking. EWoK skipped (gated; needs an HF token if wanted).
+
+
+### 2026-11-30 12:15 PST
+- Done: read CLAUDE.md and the proposal; checked the machine: M1 Pro, 16 GB RAM, arm64; conda 25.1.1 at `~/anaconda3` (osx-arm64, native). Existing envs: base, fun, kaggle, ranalab, rl, xyz (untouched).
+- Running: nothing.
+- Next (once disk is resolved): create env `lign167-babylm`, git init, data/tokenizers/model/train/distill/eval code + pytest, smoke test, throughput measurement, `COMPUTE_PLAN.md`.
+- Issues: disk (above).
+
+## Self-check list (§7)
+- [ ] Same corpus revision and split for every run; tokenizers trained on the training split only
+- [ ] Both tokenizers have 16,384 vocab and identical normalizer, pre-tokenizer and special tokens
+- [ ] Student architecture and parameter count identical across all four cells
+- [ ] Words seen per run = plan (5 epochs); teacher + student ≤ 100M
+- [ ] Same data order, seeds and hyperparameters across cells; only tokenizer and condition differ
+- [ ] Distillation uses α=0.5, T=2, a frozen teacher and a matching tokenizer
+- [ ] Checkpoint schedule followed
+- [ ] All metrics from the official pipeline, plus bits per word and the frequency analysis
+- [ ] Every reported number traces to a file in `results/`
+
+## History
+### RESOLVED 2026-11-30 13:58: former BLOCKED entry (disk)
 
 **Problem.** CLAUDE.md §9 says to stop if projected disk use exceeds free space minus 20 GB.
 - Free space on the system disk: **13.8 GB** (`diskutil info /`: Container Free Space 13.8 GB; APFS container 97.2% used; nothing purgeable reported).
@@ -40,21 +74,3 @@ Required free space = projected + 20 GB margin: **~42 GB** (fp16 plan), so **~28
 - **Free now: 25.2 GB.** Full fp16 plan needs ~42 GB free (short ~17 GB). The thinned-checkpoint plan (option 3) needs ~31 GB free (short ~6 GB).
 - Remaining large candidates (Lukas decides): `~/Desktop` 83 GB, `~/Documents` 21 GB, `~/epi2melabs` 7.2 GB, `~/Music` 5.8 GB, `~/.android` 2.2 GB + `~/.gradle` 2.0 GB (Android build caches), iOS 18 simulator runtime ~8.6 GB. Unused conda envs: xyz 3.1 GB, ranalab 2.6 GB, kaggle 1.2 GB, rl 0.8 GB, fun 0.3 GB.
 
-## Status log
-
-### 2026-11-30 12:15 PST
-- Done: read CLAUDE.md and the proposal; checked the machine: M1 Pro, 16 GB RAM, arm64; conda 25.1.1 at `~/anaconda3` (osx-arm64, native). Existing envs: base, fun, kaggle, ranalab, rl, xyz (untouched).
-- Running: nothing.
-- Next (once disk is resolved): create env `lign167-babylm`, git init, data/tokenizers/model/train/distill/eval code + pytest, smoke test, throughput measurement, `COMPUTE_PLAN.md`.
-- Issues: disk (above).
-
-## Self-check list (§7)
-- [ ] Same corpus revision and split for every run; tokenizers trained on the training split only
-- [ ] Both tokenizers have 16,384 vocab and identical normalizer, pre-tokenizer and special tokens
-- [ ] Student architecture and parameter count identical across all four cells
-- [ ] Words seen per run = plan (5 epochs); teacher + student ≤ 100M
-- [ ] Same data order, seeds and hyperparameters across cells; only tokenizer and condition differ
-- [ ] Distillation uses α=0.5, T=2, a frozen teacher and a matching tokenizer
-- [ ] Checkpoint schedule followed
-- [ ] All metrics from the official pipeline, plus bits per word and the frequency analysis
-- [ ] Every reported number traces to a file in `results/`

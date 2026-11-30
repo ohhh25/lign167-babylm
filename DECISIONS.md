@@ -29,3 +29,19 @@ Terse log of design choices, fixes and deviations. Newest at the bottom of each 
 - Official pipeline: `babylm-org/babylm-eval` @ `6f825c291e2c4c78ad33b1935fd64d45f52642dc`, eval data `BabyLM-community/BabyLM-2026-Strict-Evals` @ `8d52da9424a9ff30b9e8266c4f751aba9c504233`.
 - `src/eval_official.py` wraps it without changing scoring code: maps `revision=chck_XM` to the local folder `run/chck_XM`, loads weights as fp32, runs on MPS instead of CPU (pipeline only knows cuda/cpu).
 - AoA: the official strict-small checkpoint list goes to 100M words; our models have 1M..10M, 20M..50M, so AoA is fitted on those 14 checkpoints (same set for every model).
+
+## LR sanity check (2026-11-30, `results/lr_check/*.json`, `scripts/lr_check.sh`)
+- Shared, equal budget for both tokenizers: hard student, seed 0, peak LR {3e-4, 6e-4, 1.2e-3}, full-run schedule, stopped at 2.5M words; held-out bits/word:
+  - 3e-4: BPE 10.557, Unigram 10.635 (mean 10.596)
+  - 6e-4: BPE 10.398, Unigram 10.478 (mean 10.438)  <- chosen
+  - 1.2e-3: BPE 10.378, Unigram 10.513 (mean 10.446)
+- Rule: lowest mean over the two tokenizers. 6e-4 for all 12 students (hard and distilled). Teachers: 3e-4, not tuned (CLAUDE.md allows teacher-specific LR; standard for 12-layer GPT-2 at an 8k-token batch).
+
+## Run-time decisions (2026-11-30)
+- Micro-batch: hard students 16 (no accumulation); distilled students 8 x 2 accumulation (teacher + student logits); teachers 8 x 2. Tokens per optimizer step are identical (8,192); the gradient is the same mean over the same 16 sequences.
+- Full zero-shot suite split: BLiMP filtered + supplement right after each run (critical path); entity tracking, COMPS (91k items) and reading moved to a backfill phase after all training (each > 10 min per model on MPS).
+- EWoK not evaluated: the full EWoK set is gated on HF (needs an account + terms acceptance) and `ewok_fast` is a password zip that the download step did not fetch. Can be added if Lukas provides an HF token (CLAUDE.md section 9: credentials).
+- AoA runs on the CPU in parallel with GPU training (measured: ~5% training slowdown).
+- Disk: free space hovered 30-34 GB (macOS swap grew 3.2 -> 6 GB under memory pressure). To respect "projected use <= free - 20 GB", teacher intermediate checkpoints are deleted once evaluated (AoA, fast BLiMP, bits/word all saved); every student checkpoint and both final teachers are kept. This is the mild form of Lukas's pre-approved fallback ("if still short, fall back to fewer checkpoints"). The orchestrator re-checks the projected peak before every run and stops (BLOCKED_disk) if it fails.
+- Pipeline validated on the official baseline: BLiMP 65.23, supplement 57.25 (identical to the official README; `results/official/_baseline`). Fast BLiMP 65.36, fast supplement 59.60.
+- Resume verified: a run stopped at 0.6M words and resumed matches an uninterrupted run (same losses to 4 decimals, max weight difference 2.4e-5 from MPS nondeterminism).

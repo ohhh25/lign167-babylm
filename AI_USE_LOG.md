@@ -5,3 +5,4 @@ Tool: Claude Code (model: Claude Opus 5.5), run as an autonomous agent per CLAUD
 | Date | What the AI did / decided |
 |---|---|
 | 2026-11-30 | Read CLAUDE.md and the proposal. Checked hardware, conda (arm64, OK) and disk. Found 13.8 GB free, below the §9 disk margin. Wrote the BLOCKED entry in PROGRESS.md with measured cache sizes and options. No code written yet. |
+| 2026-11-30 | Wrote all code in `src/`, `scripts/`, `tests/` (data split, tokenizers, GPT-2 model, distillation loss, resumable trainer, official-eval wrapper, bits-per-word / frequency analysis, bootstrap analysis, figures, notebook). Chose: document definition, 2% split, data order, AdamW settings, warmup/cosine schedule in words, 1M-word warmup, teacher LR 3e-4. Ran benchmark, smoke/resume test, baseline eval check, shared student LR check (picked 6e-4). Wrote COMPUTE_PLAN, DECISIONS, METHODS_FACTS (bullet facts), REVIEW_GUIDE, README_SETUP. Started the 14-run orchestrator. |
