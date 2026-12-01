@@ -114,17 +114,24 @@ def run_zero_shot(run_dir: Path, revision: str, task: str, data_path: Path, batc
 
 
 def run_reading(run_dir: Path, revision: str, data_path: Path):
-    import evaluation_pipeline.reading.run as rr
-    _set_pipeline_device()
+    """The official reading/run.py has no main(): its code is under `if __name__ == "__main__"`, so run
+    the module as a script. Its module-level DEVICE picks CUDA when available."""
+    import runpy
     argv = ["run", "--model_path_or_name", str(run_dir), "--backend", "causal", "--data_path", str(data_path),
             "--revision_name", revision, "--output_dir", str(EVAL_OUT)]
     old = sys.argv
     sys.argv = argv
     try:
         with resolve_revision_patch():
-            rr.main()
+            runpy.run_module("evaluation_pipeline.reading.run", run_name="__main__", alter_sys=True)
     finally:
         sys.argv = old
+
+
+def _task_done(run_dir: Path, revision: str, sub: str) -> bool:
+    """True if the official output for this task already exists (lets full_extra resume per task)."""
+    d = EVAL_OUT / run_dir.name / revision / "zero_shot" / "causal" / sub
+    return (d / "best_temperature_report.txt").exists() or (d / "report.txt").exists()
 
 
 def fast(run_dir: Path, revision: str):
@@ -140,18 +147,22 @@ def full_blimp(run_dir: Path, revision: str = "chck_50M"):
 
 
 def full_extra(run_dir: Path, revision: str = "chck_50M"):
-    """Rest of the final-model zero-shot suite (slow; run in the backfill phase)."""
-    run_zero_shot(run_dir, revision, "entity_tracking", FULL / "entity_tracking")
-    run_zero_shot(run_dir, revision, "comps", FULL / "comps")
-    run_reading(run_dir, revision, FULL / "reading" / "reading_data.csv")
+    """Rest of the final-model zero-shot suite (slow; run in the backfill phase). Skips finished tasks.
+
+    Entity tracking uses batch 8: at 64 its long items overflow 16 GB VRAM into shared system memory
+    on Windows (~60 s/batch). Items are scored independently, so batch size changes speed, not scores."""
+    if not _task_done(run_dir, revision, "entity_tracking/entity_tracking"):
+        run_zero_shot(run_dir, revision, "entity_tracking", FULL / "entity_tracking", batch_size=8)
+    if not _task_done(run_dir, revision, "comps/comps"):
+        run_zero_shot(run_dir, revision, "comps", FULL / "comps")
+    if not _task_done(run_dir, revision, "reading"):
+        run_reading(run_dir, revision, FULL / "reading" / "reading_data.csv")
 
 
 def full(run_dir: Path, revision: str = "chck_50M"):
     """Final-model zero-shot suite available without credentials (EWoK full is gated: see DECISIONS)."""
     full_blimp(run_dir, revision)
-    run_zero_shot(run_dir, revision, "entity_tracking", FULL / "entity_tracking")
-    run_zero_shot(run_dir, revision, "comps", FULL / "comps")
-    run_reading(run_dir, revision, FULL / "reading" / "reading_data.csv")
+    full_extra(run_dir, revision)
 
 
 def available_revisions(run_dir: Path) -> list[str]:
