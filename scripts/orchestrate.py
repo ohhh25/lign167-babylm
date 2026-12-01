@@ -38,6 +38,8 @@ PLAN = [
     "c_bpe_distill_s0", "d_unigram_distill_s0",
     "a_bpe_hard_s1", "b_unigram_hard_s1", "c_bpe_distill_s1", "d_unigram_distill_s1",
     "a_bpe_hard_s2", "b_unigram_hard_s2", "c_bpe_distill_s2", "d_unigram_distill_s2",
+    # 4th seed, added 2026-12-01 after the 14 runs finished (approved; see DECISIONS.md)
+    "a_bpe_hard_s3", "b_unigram_hard_s3", "c_bpe_distill_s3", "d_unigram_distill_s3",
 ]
 CKPTS = [f"chck_{i}M" for i in range(1, 11)] + [f"chck_{i}M" for i in (20, 30, 40, 50)]
 

@@ -72,3 +72,7 @@ Terse log of design choices, fixes and deviations. Newest at the bottom of each 
 - Reading eval crashed for every model: the official `evaluation_pipeline/reading/run.py` has no `main()` (all code under `if __name__ == "__main__"`), so `rr.main()` raised AttributeError. Fixed in `src/eval_official.py` by running it with `runpy.run_module(..., run_name="__main__")`. Never hit on the Mac (backfill phase not reached there).
 - Entity tracking at batch 64 used 15.7 of 16.3 GB VRAM and spilled into shared system memory (Windows WDDM), ~59 s/batch, ~60-100 min per model. Batch 8: 5 GB, ~10 batches/s, ~90 s per model. Check: a_bpe_hard_s0 entity tracking at batch 8 vs batch 64 gives an identical `best_temperature_report.txt` (average 19.96; bs-64 copy kept in `runs/a_bpe_hard_s0/entity_tracking_bs64/`). All 14 models use batch 8 for entity tracking.
 - `full_extra` now skips tasks whose official report already exists, so a restart doesn't redo finished tasks. Training is unaffected (all 14 runs finished before this change).
+
+## 2026-12-01 15:45 PST: 4th seed per cell
+- Approved by the user after all 14 runs finished (CLAUDE.md section 2: "only if time clearly allows"). Added `*_s3` (configs identical to s2 except seed) to `scripts/orchestrate.py` PLAN. Same machine, fp32, same code. Teachers unchanged (seed 0).
+- Expected ~4.6 h training + evals, done ~Tue 01 21:30 PST; deadline Thu 03 23:59.
