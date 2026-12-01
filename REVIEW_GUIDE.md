@@ -14,7 +14,7 @@ Run the tests first: `python -m pytest -q tests` (all must pass).
 | `src/model.py` | GPT-2 configs (student 6L/512, teacher 12L/768), parameter counting | **Lukas** (student), **Raymond** (teacher) | `SIZES`, `make_config`, `count_params` |
 | `src/losses.py` | Cross-entropy and distillation loss (α·CE + (1−α)·T²·KL) | **Tracy** | `kl_loss`, `distill_loss` (direction of KL, T² scaling, averaging) |
 | `src/train.py` | Resumable training loop; LR schedule in words; budget assertions; checkpoints; teacher loading for distillation | **Lukas**, Raymond, **Tracy** (distill branch) | `lr_at`, `plan_epochs`, the budget asserts in `train`, the micro-batch loop, checkpoint crossing logic, `save_checkpoint` |
-| `src/eval_official.py` | Runs the official BabyLM pipeline on local checkpoints (revision → subfolder, fp32 load, MPS) | **Kyle** | `_fix`, `resolve_revision_patch`, `aoa` (checkpoint list) |
+| `src/eval_official.py` | Runs the official BabyLM pipeline on local checkpoints (revision → subfolder, fp32 load, CUDA/MPS) | **Kyle** | `_fix`, `resolve_revision_patch`, `aoa` (checkpoint list), `run_reading` (runpy), `full_extra` (entity tracking batch 8, per-task resume) |
 | `src/eval_surprisal.py` | Held-out bits per word, word surprisal by training-frequency bin | **Kyle** | `build_windows`, `token_surprisals`, `evaluate_checkpoint`, `type_key` |
 | `src/analysis.py` | Tables, bootstrap CIs, figures | **Kyle** + everyone | `bootstrap_blimp`, `interaction_table`, `blimp_item_correct`, `aoa_word_table` |
 | `scripts/orchestrate.py` | Runs all 14 trainings in order + GPU evals; resumable | Lukas | `PLAN`, `evals` |

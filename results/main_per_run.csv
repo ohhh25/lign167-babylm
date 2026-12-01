@@ -1,0 +1,13 @@
+cell,label,tokenizer,condition,seed,run,blimp,blimp_supplement,entity_tracking,comps,blimp_fast,supplement_fast,reading_eye_tracking_score,reading_paced_reading_score,aoa,bits_per_word
+a,BPE hard,bpe,hard,0,a_bpe_hard_s0,64.6,58.24,19.96,51.72,64.57,59.6,9.27,3.09,0.0,7.342123492985897
+a,BPE hard,bpe,hard,1,a_bpe_hard_s1,64.3,58.48,19.78,51.68,64.63,60.0,8.26,2.7,0.0,7.348361334337613
+a,BPE hard,bpe,hard,2,a_bpe_hard_s2,65.18,58.93,19.01,51.48,65.49,59.6,8.93,2.46,0.0,7.3496846257073996
+b,Unigram hard,unigram,hard,0,b_unigram_hard_s0,66.07,59.07,19.94,52.17,66.49,59.2,5.09,1.39,0.0,7.371645363486992
+b,Unigram hard,unigram,hard,1,b_unigram_hard_s1,66.2,58.11,19.63,52.1,66.73,60.4,3.89,1.23,0.0,7.352810172700282
+b,Unigram hard,unigram,hard,2,b_unigram_hard_s2,65.44,59.95,19.5,51.97,65.54,61.2,4.1,1.55,0.0,7.341552217930967
+c,BPE distilled,bpe,distill,0,c_bpe_distill_s0,65.2,59.93,19.08,51.36,65.25,63.6,9.88,2.95,-0.13018908682267258,7.2490527931051645
+c,BPE distilled,bpe,distill,1,c_bpe_distill_s1,65.6,60.56,20.18,51.55,66.22,63.2,9.85,2.84,0.0,7.247501466220406
+c,BPE distilled,bpe,distill,2,c_bpe_distill_s2,65.71,60.77,19.88,51.1,66.31,61.6,9.75,2.89,0.0,7.236125314791662
+d,Unigram distilled,unigram,distill,0,d_unigram_distill_s0,66.38,56.83,18.82,51.83,66.51,59.6,4.87,1.41,0.0,7.265317182505376
+d,Unigram distilled,unigram,distill,1,d_unigram_distill_s1,67.01,57.6,19.13,51.76,67.0,60.0,4.55,1.36,0.0,7.271898544574965
+d,Unigram distilled,unigram,distill,2,d_unigram_distill_s2,66.59,59.22,19.42,52.13,66.52,62.0,4.67,1.19,0.0,7.264745741974282
