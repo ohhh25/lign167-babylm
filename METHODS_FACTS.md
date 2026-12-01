@@ -35,16 +35,20 @@ Bullet facts for the paper's methods section (no prose). Sources: files in paren
 - Batch: 16 sequences × 512 tokens = 8,192 tokens per optimizer step (all models). Steps: BPE 8,965; Unigram 10,995 per run.
 - Optimizer: AdamW, β1=0.9, β2=0.95, eps 1e-8, weight decay 0.1 on matrices (not biases/LayerNorm), gradient clipping 1.0.
 - LR schedule (in words): linear warmup over the first 1M words, cosine decay to 10% of peak at the end of epoch 5.
-- Peak LR: students [TBD from LR check]; teachers 3e-4 (not tuned).
+- Peak LR: students 6e-4 (from the LR check below; `DECISIONS.md`); teachers 3e-4 (not tuned).
 - LR sanity check (shared, same budget for both tokenizers): student peak LR ∈ {3e-4, 6e-4, 1.2e-3}, hard-label, seed 0, both tokenizers, 2.5M words on the full-run schedule, compared by held-out bits per word (`results/lr_check/`).
 - Distillation: L = 0.5·CE + 0.5·T²·KL(softmax(z_T/T) ‖ softmax(z_S/T)), T=2; KL summed over the vocabulary, averaged over token positions; teacher frozen (eval mode, no dropout, no grad), same tokenizer.
-- Precision: fp32 on Apple MPS (fp16/bf16 autocast gave no speedup on M1).
+- Precision: fp32 (`amp=none`, no TF32) on CUDA for all 14 runs; chosen as the most precise option that fit the deadline (`COMPUTE_PLAN.md`, PC section).
 - Seeds: run seed (0, 1, 2) sets initialization and dropout; data order fixed.
-- Checkpoints: 1M…10M words every 1M, 20M, 30M, 40M (fp16 safetensors), final after 5 epochs (fp32, `final/`, linked as `chck_50M`). Teacher intermediate checkpoints deleted after evaluation (disk); student checkpoints all kept.
+- Checkpoints: 1M…10M words every 1M, 20M, 30M, 40M (fp16 safetensors), final after 5 epochs (fp32, `final/`, linked as `chck_50M`). All checkpoints kept on the PC (teachers and students; > 800 GB free, so the Mac-era teacher pruning never triggered).
 
 ## Hardware and wall time
-- MacBook Pro M1 Pro (10-core CPU, 16-core GPU), 16 GB unified memory, PyTorch 2.15.0 MPS.
-- Measured throughput (fp32): hard student BPE 11.2k tok/s (≈1.8 h/run), Unigram 10.7k tok/s (≈2.3 h); teacher BPE 3.5k tok/s (≈5.8 h); distilled student BPE 5.6k tok/s (≈3.6 h). Actual wall time per run: [`runs/<run>/final/meta.json` → `wall_time_s`].
+- All 14 runs: one PC, NVIDIA GeForce RTX 5060 Ti 16 GB (compute capability 12.0, driver 610.88), Windows 11, Python 3.11.14, PyTorch 2.15.0+cu132, fp32. Runs sequential, one at a time (AoA eval of the previous run shared the GPU).
+- Pipeline development, LR check and eval-pipeline validation were done earlier on a MacBook Pro M1 Pro (MPS, fp32); no Mac training run is used.
+- Measured throughput (fp32, `results/bench_cuda.json`): hard student 40.2k tok/s, teacher 12.9k tok/s, distilled student 18.1k tok/s.
+- Wall time per run (training only, `runs/<run>/final/meta.json` → `wall_time_s`): a (BPE hard) 0.52 / 0.55 / 0.58 h; b (Unigram hard) 0.68 / 0.71 / 0.71 h; c (BPE distill) 1.21 / 1.23 / 1.25 h; d (Unigram distill) 1.42 / 1.47 / 1.48 h (seeds 0/1/2); teacher BPE 1.65 h; teacher Unigram 2.05 h. Total 14 runs incl. critical evals: 17.1 h (Mon 30 Nov 17:22 – Tue 1 Dec 10:29 PST).
+- Words / tokens seen per run (final meta): BPE 48,975,087 words / 73.44M tokens; Unigram 48,972,436 words / 90.07M tokens.
+- Code: every run's `git_commit` differs only by docs/results commits; `git diff 17aa6fd HEAD -- src scripts configs tests` is empty, so all runs used identical code and configs.
 
 ## Evaluation
 - Official pipeline: `babylm-org/babylm-eval` commit `6f825c291e2c4c78ad33b1935fd64d45f52642dc` (strict track); eval data `BabyLM-community/BabyLM-2026-Strict-Evals` @ `8d52da9424a9ff30b9e8266c4f751aba9c504233`.
