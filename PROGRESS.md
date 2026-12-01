@@ -6,6 +6,7 @@
 - ETA: all 14 runs + critical evals Tue 01 ~13:10 PST; backfill by ~Tue 01 23:00.
 - Resume after crash/reboot: `cd D:\lign167-babylm; D:\envs\lign167-babylm\Scripts\python.exe scripts/start_all.py`. Status: `... scripts/status.py`.
 - Issues: none.
+- 18:05 a_bpe_hard_s0 DONE (train 31 min, evals 11 min): BLiMP filtered 64.60, supplement 58.24, bpw 7.342. b_unigram_hard_s0 training. AoA for a running on the worker.
 
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
