@@ -67,3 +67,8 @@ Terse log of design choices, fixes and deviations. Newest at the bottom of each 
 ## AoA score caveat (2026-12-01 09:10 PST)
 - Official AoA score = Pearson r(model AoA, child CDI AoA), but `compute_curve_fitness` returns 0.0 when p > 0.1 (`external/babylm-eval/strict/evaluation_pipeline/utils.py:347`). Most of our models score exactly 0.000 (not significant); c_bpe_distill_s0 = -0.130 (significant, negative). This is the official metric's floor, not a pipeline bug.
 - Consequence: the official AoA score barely discriminates between cells. For H-word, use the per-word model AoA (`results/aoa_per_word.csv`, `results/aoa_by_frequency.*`, official `compute_model_aoa`) and the frequency-bin surprisal (`results/frequency_bins*`), which `src/analysis.py` already produces.
+
+## Backfill eval fixes (2026-12-01 12:10 PST)
+- Reading eval crashed for every model: the official `evaluation_pipeline/reading/run.py` has no `main()` (all code under `if __name__ == "__main__"`), so `rr.main()` raised AttributeError. Fixed in `src/eval_official.py` by running it with `runpy.run_module(..., run_name="__main__")`. Never hit on the Mac (backfill phase not reached there).
+- Entity tracking at batch 64 used 15.7 of 16.3 GB VRAM and spilled into shared system memory (Windows WDDM), ~59 s/batch, ~60-100 min per model. Batch 8: 5 GB, ~10 batches/s, ~90 s per model. Check: a_bpe_hard_s0 entity tracking at batch 8 vs batch 64 gives an identical `best_temperature_report.txt` (average 19.96; bs-64 copy kept in `runs/a_bpe_hard_s0/entity_tracking_bs64/`). All 14 models use batch 8 for entity tracking.
+- `full_extra` now skips tasks whose official report already exists, so a restart doesn't redo finished tasks. Training is unaffected (all 14 runs finished before this change).
