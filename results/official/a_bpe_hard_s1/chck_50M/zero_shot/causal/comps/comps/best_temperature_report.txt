@@ -1,0 +1,11 @@
+TEMPERATURE: 1.00
+
+### UID ACCURACY
+base: 53.91
+wugs: 52.44
+wugs_dist_before: 50.52
+wugs_dist_in_between: 49.83
+
+### AVERAGE ACCURACY
+51.68
+

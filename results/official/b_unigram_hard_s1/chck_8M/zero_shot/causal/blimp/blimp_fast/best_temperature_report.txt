@@ -1,0 +1,95 @@
+TEMPERATURE: 1.00
+
+### FIELD ACCURACY
+syntax: 53.81
+morphology: 68.03
+syntax/semantics: 60.39
+semantics: 49.39
+
+### UID ACCURACY
+adjunct_island: 84.50
+anaphor_gender_agreement: 88.00
+anaphor_number_agreement: 88.00
+animate_subject_passive: 66.00
+animate_subject_trans: 77.50
+causative: 45.50
+complex_NP_island: 42.00
+coordinate_structure_constraint_complex_left_branch: 12.00
+coordinate_structure_constraint_object_extraction: 20.00
+determiner_noun_agreement_1: 80.00
+determiner_noun_agreement_2: 79.50
+determiner_noun_agreement_irregular_1: 66.50
+determiner_noun_agreement_irregular_2: 84.00
+determiner_noun_agreement_with_adjective_1: 76.00
+determiner_noun_agreement_with_adj_2: 70.00
+determiner_noun_agreement_with_adj_irregular_1: 67.50
+determiner_noun_agreement_with_adj_irregular_2: 75.50
+distractor_agreement_relational_noun: 28.50
+distractor_agreement_relative_clause: 32.00
+drop_argument: 73.00
+ellipsis_n_bar_1: 30.50
+ellipsis_n_bar_2: 40.00
+existential_there_object_raising: 68.00
+existential_there_quantifiers_1: 81.00
+existential_there_quantifiers_2: 32.50
+existential_there_subject_raising: 60.00
+expletive_it_object_raising: 68.50
+inchoative: 37.00
+intransitive: 56.00
+irregular_past_participle_adjectives: 44.00
+irregular_past_participle_verbs: 83.00
+irregular_plural_subject_verb_agreement_1: 58.50
+irregular_plural_subject_verb_agreement_2: 74.00
+left_branch_island_echo_question: 47.50
+left_branch_island_simple_question: 14.50
+matrix_question_npi_licensor_present: 5.00
+npi_present_1: 18.00
+npi_present_2: 25.50
+only_npi_licensor_present: 61.50
+only_npi_scope: 72.50
+passive_1: 79.50
+passive_2: 71.50
+principle_A_case_1: 100.00
+principle_A_case_2: 52.00
+principle_A_c_command: 53.00
+principle_A_domain_1: 93.00
+principle_A_domain_2: 51.00
+principle_A_domain_3: 48.50
+principle_A_reconstruction: 38.50
+regular_plural_subject_verb_agreement_1: 69.50
+regular_plural_subject_verb_agreement_2: 60.00
+sentential_negation_npi_licensor_present: 100.00
+sentential_negation_npi_scope: 34.50
+sentential_subject_island: 48.00
+superlative_quantifiers_1: 47.00
+superlative_quantifiers_2: 74.00
+tough_vs_raising_1: 40.50
+tough_vs_raising_2: 65.50
+transitive: 67.50
+wh_island: 31.50
+wh_questions_object_gap: 64.50
+wh_questions_subject_gap: 83.50
+wh_questions_subject_gap_long_distance: 98.00
+wh_vs_that_no_gap: 96.50
+wh_vs_that_no_gap_long_distance: 98.50
+wh_vs_that_with_gap: 11.50
+wh_vs_that_with_gap_long_distance: 2.50
+
+### LINGUISTICS_TERM ACCURACY
+island_effects: 37.50
+anaphor_agreement: 88.00
+s-selection: 71.75
+argument_structure: 61.43
+determiner_noun_agreement: 74.88
+subject_verb_agreement: 53.75
+ellipsis: 35.25
+control_raising: 60.50
+quantifiers: 58.62
+irregular_forms: 63.50
+npi_licensing: 45.29
+binding: 62.29
+filler_gap_dependency: 65.00
+
+### AVERAGE ACCURACY
+58.41
+
