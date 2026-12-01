@@ -1,5 +1,12 @@
 # PROGRESS
 
+## 2026-11-30 17:30 PST: running on the NVIDIA PC
+- Done: venv `D:\envs\lign167-babylm` (Python 3.11.14, torch 2.15.0+cu132, RTX 5060 Ti 16 GB); repo at `D:\lign167-babylm`; download + data + token caches (`verify_data.py`: DATA IDENTICAL); 29/29 tests; `smoke_resume.py` SMOKE OK; `bench.py` -> fp32 for all runs (`COMPUTE_PLAN.md` PC section, `DECISIONS.md`). Commit 17aa6fd pushed before training.
+- Running: orchestrator (`runs/orchestrator.log`, status `runs/orchestrator_status.json`) training `a_bpe_hard_s0` at ~39.6k tok/s (loss 6.46 -> 5.69 by step 100); AoA worker (`runs/aoa_worker.log`).
+- ETA: all 14 runs + critical evals Tue 01 ~13:10 PST; backfill by ~Tue 01 23:00.
+- Resume after crash/reboot: `cd D:\lign167-babylm; D:\envs\lign167-babylm\Scripts\python.exe scripts/start_all.py`. Status: `... scripts/status.py`.
+- Issues: none.
+
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
 - Repo: https://github.com/ohhh25/lign167-babylm (private); collaborator invite for the groupmate (kimkaeel@gmail.com) pending their GitHub username.
