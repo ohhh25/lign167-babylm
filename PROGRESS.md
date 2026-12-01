@@ -8,6 +8,7 @@
 - Issues: none.
 - 18:05 a_bpe_hard_s0 DONE (train 31 min, evals 11 min): BLiMP filtered 64.60, supplement 58.24, bpw 7.342. b_unigram_hard_s0 training. AoA for a running on the worker.
 - 18:57 b_unigram_hard_s0 DONE (train 42 min, evals 11 min): BLiMP filtered 66.07, supplement 59.07, bpw 7.372. AoA a done; AoA b running. teacher_bpe training (ETA ~20:45).
+- 20:53 teacher_bpe DONE (train 1.66 h, evals 16 min): BLiMP filtered 66.37, supplement 60.88, bpw 7.140; beats BPE student (64.60 / 58.24 / 7.342). teacher_unigram training (ETA ~23:10). Projected all 14 runs + critical evals ~Tue 01 10:30-11:00.
 
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
