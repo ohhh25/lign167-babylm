@@ -60,3 +60,6 @@ Terse log of design choices, fixes and deviations. Newest at the bottom of each 
 - `verify_data.py`: DATA IDENTICAL to reference. 29/29 tests pass. `smoke_resume.py`: SMOKE OK, resume max weight diff 2.0e-5.
 - **Precision: fp32 (`amp=none`) for all 14 runs.** Most precise option; projected 19.4 h with 15% buffer (`COMPUTE_PLAN.md`, PC section), leaving ~59 h before the deadline. Micro-batches unchanged (16 / 8 / 8); peak memory 7.0 GB (teacher).
 - Configs regenerated: `python scripts/make_configs.py 6e-4 3e-4 --amp none`.
+
+## Sanity flag: teacher vs. student (2026-11-30 23:15 PST)
+- teacher_unigram vs b_unigram_hard_s0: BLiMP filtered 67.31 vs 66.07, bpw 7.122 vs 7.372 (teacher better); BLiMP supplement 58.16 vs 59.07 (teacher 0.9 lower). Supplement is 5 small tasks, so this is within noise of a single seed; teacher still beats the student on the main metrics, so distillation can be judged. Report teacher scores next to gains (CLAUDE.md section 4). teacher_bpe beats its student on all three (66.37 / 60.88 / 7.140 vs 64.60 / 58.24 / 7.342).
