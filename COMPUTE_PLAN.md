@@ -1,5 +1,51 @@
 # COMPUTE PLAN
 
+## PC (current plan; supersedes the Mac plan below)
+
+Written 2026-11-30 17:30 PST. Feasibility gate (CLAUDE.md section 3): **PASS at fp32 (`amp=none`)**. Projected end of training + critical evals Tue 01 ~13:10 PST; deadline Thu 03 23:59 PST.
+
+Machine: NVIDIA GeForce RTX 5060 Ti 16 GB (compute capability 12.0, driver 610.88), Windows 11, Python 3.11.14 venv (uv), PyTorch 2.15.0+cu132. Repo, venv and caches on D: (HDD, 774 GB free).
+
+### Measured (`scripts/bench.py`, 30 steps each, `results/bench_cuda.json`, log `runs/bench.log`)
+| model | micro-batch | fp32 tok/s (h/run) | tf32 tok/s (h/run) | bf16 tok/s (h/run) | peak mem fp32 |
+|---|---|---|---|---|---|
+| hard student, BPE | 16 | 40,199 (0.51) | 49,354 (0.41) | 70,232 (0.29) | 5.4 GB |
+| hard student, Unigram | 16 | 40,112 (0.62) | 49,837 (0.50) | 70,278 (0.36) | 5.4 GB |
+| teacher, BPE | 8 x2 | 12,899 (1.58) | 16,496 (1.24) | 24,375 (0.84) | 7.0 GB |
+| teacher, Unigram | 8 x2 | 12,873 (1.94) | 16,561 (1.51) | 24,353 (1.03) | 7.0 GB |
+| distilled student, BPE | 8 x2 | 18,079 (1.13) | 22,844 (0.89) | 30,197 (0.68) | 5.0 GB |
+| distilled student, Unigram | 8 x2 | 18,067 (1.38) | 22,822 (1.10) | 30,208 (0.83) | 5.0 GB |
+
+- Choice: **fp32 (`amp=none`) for all 14 runs**, the most precise option; it fits with a large margin, so tf32/bf16 are not needed. Default micro-batches (16 / 8 / 8) fit in 16 GB.
+- Raw training total: 3 x (0.51 + 0.62 + 1.13 + 1.38) + 1.58 + 1.94 = 14.4 h.
+
+### Schedule (sequential GPU, orchestrator started ~Mon 30 17:45 PST)
+GPU eval estimates are the Mac measurements (conservative; the PC is faster).
+
+| # | run | train h | GPU eval h | with 15% buffer | projected start | projected end |
+|---|---|---|---|---|---|---|
+| 1 | a_bpe_hard_s0 | 0.51 | 0.25 | 0.87 | Mon 30 17:45 | Mon 30 18:37 |
+| 2 | b_unigram_hard_s0 | 0.62 | 0.30 | 1.06 | Mon 30 18:37 | Mon 30 19:40 |
+| 3 | teacher_bpe | 1.58 | 0.45 | 2.33 | Mon 30 19:40 | Mon 30 22:00 |
+| 4 | teacher_unigram | 1.94 | 0.50 | 2.81 | Mon 30 22:00 | Tue 01 00:49 |
+| 5 | c_bpe_distill_s0 | 1.13 | 0.25 | 1.59 | Tue 01 00:49 | Tue 01 02:24 |
+| 6 | d_unigram_distill_s0 | 1.38 | 0.30 | 1.93 | Tue 01 02:24 | Tue 01 04:20 |
+| 7 | a_bpe_hard_s1 | 0.51 | 0.05 | 0.64 | Tue 01 04:20 | Tue 01 04:59 |
+| 8 | b_unigram_hard_s1 | 0.62 | 0.05 | 0.77 | Tue 01 04:59 | Tue 01 05:45 |
+| 9 | c_bpe_distill_s1 | 1.13 | 0.05 | 1.36 | Tue 01 05:45 | Tue 01 07:06 |
+| 10 | d_unigram_distill_s1 | 1.38 | 0.05 | 1.64 | Tue 01 07:06 | Tue 01 08:45 |
+| 11 | a_bpe_hard_s2 | 0.51 | 0.05 | 0.64 | Tue 01 08:45 | Tue 01 09:24 |
+| 12 | b_unigram_hard_s2 | 0.62 | 0.05 | 0.77 | Tue 01 09:24 | Tue 01 10:10 |
+| 13 | c_bpe_distill_s2 | 1.13 | 0.05 | 1.36 | Tue 01 10:10 | Tue 01 11:31 |
+| 14 | d_unigram_distill_s2 | 1.38 | 0.05 | 1.64 | Tue 01 11:31 | Tue 01 13:10 |
+
+- Total: 16.9 h raw, 19.4 h with buffer. Backfill (entity tracking / COMPS / reading, intermediate evals for seeds 1-2) after that: Mac estimate ~9.5 h, so ~Tue 01 23:00 at the latest.
+- Reserved for final evaluation and analysis: Tue 01 13:10 to Thu 03 23:59 = 58.8 h (>= 10 h required).
+- A 4th seed per cell (~4.6 h raw) would also fit; not started without approval (CLAUDE.md section 2: "only if time clearly allows").
+- Disk: D: has 774 GB free; full plan needs < 25 GB, so all checkpoints fit (the orchestrator prunes teacher intermediates only below 60 GB free).
+
+## Mac (superseded 2026-11-30)
+
 Written 2026-11-30 14:05 PST. Feasibility gate (CLAUDE.md section 3): **PASS** (projected training end Thu 03 ~01:39, deadline Thu 03 23:59, with a 15% buffer and >= 10 h reserved at the end).
 
 ## Measured (MacBook Pro M1 Pro, 16 GB, PyTorch 2.15 MPS, fp32; `runs/_bench`, logs in `logs_setup/bench.log`)

@@ -53,3 +53,10 @@ Terse log of design choices, fixes and deviations. Newest at the bottom of each 
 - Windows: no symlinks needed (`common.resolve_ckpt` maps `chck_50M` -> `final/`); subprocesses run with `PYTHONUTF8=1`.
 - AoA worker uses the GPU on CUDA machines (shared with training; light load) and the CPU on Macs; teacher intermediates are pruned only if free disk < 60 GB.
 - Repo moved from local-only git to a private GitHub repo (Lukas's decision, 2026-11-30). CLAUDE.md itself was not edited (the agent is not permitted to edit its own instruction file); its Mac-specific setup and "git local only" lines are outdated for the PC, see HANDOFF.md.
+
+## PC feasibility gate and precision (2026-11-30 17:30 PST)
+- Machine: RTX 5060 Ti 16 GB, Windows 11, PyTorch 2.15.0+cu132 (the cu130 index has no 2.15.0 build; cu132 is the one that does). Python 3.11.14 venv `D:\envs\lign167-babylm` created with uv (no conda on this PC; HANDOFF allows a venv).
+- Repo, venv, HF/uv caches on D: (C: had only 57 GB free, below HANDOFF's ~60 GB recommendation).
+- `verify_data.py`: DATA IDENTICAL to reference. 29/29 tests pass. `smoke_resume.py`: SMOKE OK, resume max weight diff 2.0e-5.
+- **Precision: fp32 (`amp=none`) for all 14 runs.** Most precise option; projected 19.4 h with 15% buffer (`COMPUTE_PLAN.md`, PC section), leaving ~59 h before the deadline. Micro-batches unchanged (16 / 8 / 8); peak memory 7.0 GB (teacher).
+- Configs regenerated: `python scripts/make_configs.py 6e-4 3e-4 --amp none`.

@@ -1,0 +1,347 @@
+{
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "results": [
+    {
+      "run": "bench_student_bpe_none",
+      "seconds_per_step": 0.20378646850585938,
+      "tokens_per_s": 40198.93990048931,
+      "words_per_s": 27469.929878288476,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 0.5074849139319526,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "none",
+      "micro_batch": 16,
+      "peak_mem_gb": 5.39791104,
+      "device": "cuda",
+      "last_loss": 8.229782104492188,
+      "name": "student_bpe_none"
+    },
+    {
+      "run": "bench_teacher_bpe_none",
+      "seconds_per_step": 0.6350912570953369,
+      "tokens_per_s": 12898.933670520135,
+      "words_per_s": 8814.48128510397,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 1.581553644405471,
+      "params": {
+        "total": 98032128,
+        "non_embedding": 85056000
+      },
+      "amp": "none",
+      "micro_batch": 8,
+      "peak_mem_gb": 7.003387392,
+      "device": "cuda",
+      "last_loss": 8.029086589813232,
+      "name": "teacher_bpe_none"
+    },
+    {
+      "run": "bench_distill_bpe_none",
+      "seconds_per_step": 0.45312621116638185,
+      "tokens_per_s": 18078.848228428807,
+      "words_per_s": 12354.173874846736,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 1.1284101341962816,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "none",
+      "micro_batch": 8,
+      "peak_mem_gb": 4.98109696,
+      "device": "cuda",
+      "last_loss": 4.235471487045288,
+      "name": "distill_bpe_none"
+    },
+    {
+      "run": "bench_student_unigram_none",
+      "seconds_per_step": 0.20422978401184083,
+      "tokens_per_s": 40111.68125960043,
+      "words_per_s": 23086.740373415043,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 0.6237517986694971,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "none",
+      "micro_batch": 16,
+      "peak_mem_gb": 5.39791104,
+      "device": "cuda",
+      "last_loss": 7.651318550109863,
+      "name": "student_unigram_none"
+    },
+    {
+      "run": "bench_teacher_unigram_none",
+      "seconds_per_step": 0.6363859844207763,
+      "tokens_per_s": 12872.690789153956,
+      "words_per_s": 7409.025521345325,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 1.9436288607517878,
+      "params": {
+        "total": 98032128,
+        "non_embedding": 85056000
+      },
+      "amp": "none",
+      "micro_batch": 8,
+      "peak_mem_gb": 7.003387392,
+      "device": "cuda",
+      "last_loss": 7.171807527542114,
+      "name": "teacher_unigram_none"
+    },
+    {
+      "run": "bench_distill_unigram_none",
+      "seconds_per_step": 0.45343512535095215,
+      "tokens_per_s": 18066.531554342007,
+      "words_per_s": 10398.40042464875,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 1.3848664453426998,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "none",
+      "micro_batch": 8,
+      "peak_mem_gb": 4.98109696,
+      "device": "cuda",
+      "last_loss": 3.94927442073822,
+      "name": "distill_unigram_none"
+    },
+    {
+      "run": "bench_student_bpe_tf32",
+      "seconds_per_step": 0.1659859275817871,
+      "tokens_per_s": 49353.581471317884,
+      "words_per_s": 33725.750619682316,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 0.4133510668807559,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "tf32",
+      "micro_batch": 16,
+      "peak_mem_gb": 5.39791104,
+      "device": "cuda",
+      "last_loss": 8.229761123657227,
+      "name": "student_bpe_tf32"
+    },
+    {
+      "run": "bench_teacher_bpe_tf32",
+      "seconds_per_step": 0.49661593437194823,
+      "tokens_per_s": 16495.644688405173,
+      "words_per_s": 11272.292354210469,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 1.23671162545681,
+      "params": {
+        "total": 98032128,
+        "non_embedding": 85056000
+      },
+      "amp": "tf32",
+      "micro_batch": 8,
+      "peak_mem_gb": 7.003387392,
+      "device": "cuda",
+      "last_loss": 8.029091358184814,
+      "name": "teacher_bpe_tf32"
+    },
+    {
+      "run": "bench_distill_bpe_tf32",
+      "seconds_per_step": 0.35860308647155764,
+      "tokens_per_s": 22844.19824883393,
+      "words_per_s": 15610.573949825726,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 0.8930212972826429,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "tf32",
+      "micro_batch": 8,
+      "peak_mem_gb": 4.98109696,
+      "device": "cuda",
+      "last_loss": 4.235478162765503,
+      "name": "distill_bpe_tf32"
+    },
+    {
+      "run": "bench_student_unigram_tf32",
+      "seconds_per_step": 0.16437692642211915,
+      "tokens_per_s": 49836.67828757781,
+      "words_per_s": 28684.07447826286,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 0.5020345294475556,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "tf32",
+      "micro_batch": 16,
+      "peak_mem_gb": 5.39791104,
+      "device": "cuda",
+      "last_loss": 7.6512837409973145,
+      "name": "student_unigram_tf32"
+    },
+    {
+      "run": "bench_teacher_unigram_tf32",
+      "seconds_per_step": 0.4946644973754883,
+      "tokens_per_s": 16560.719524978653,
+      "words_per_s": 9531.712959017865,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 1.510787819067637,
+      "params": {
+        "total": 98032128,
+        "non_embedding": 85056000
+      },
+      "amp": "tf32",
+      "micro_batch": 8,
+      "peak_mem_gb": 7.003387392,
+      "device": "cuda",
+      "last_loss": 7.17179012298584,
+      "name": "teacher_unigram_tf32"
+    },
+    {
+      "run": "bench_distill_unigram_tf32",
+      "seconds_per_step": 0.3589575481414795,
+      "tokens_per_s": 22821.64017002703,
+      "words_per_s": 13135.257983603204,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 1.096316178282102,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "tf32",
+      "micro_batch": 8,
+      "peak_mem_gb": 4.98109696,
+      "device": "cuda",
+      "last_loss": 3.9492712020874023,
+      "name": "distill_unigram_tf32"
+    },
+    {
+      "run": "bench_student_bpe_bf16",
+      "seconds_per_step": 0.11664207458496094,
+      "tokens_per_s": 70231.94699810511,
+      "words_per_s": 47992.97354680083,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 0.2904711662928263,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "bf16",
+      "micro_batch": 16,
+      "peak_mem_gb": 4.467830272,
+      "device": "cuda",
+      "last_loss": 8.232612609863281,
+      "name": "student_bpe_bf16"
+    },
+    {
+      "run": "bench_teacher_bpe_bf16",
+      "seconds_per_step": 0.3360809898376465,
+      "tokens_per_s": 24375.07698354905,
+      "words_per_s": 16656.699335193796,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 0.8369350205262502,
+      "params": {
+        "total": 98032128,
+        "non_embedding": 85056000
+      },
+      "amp": "bf16",
+      "micro_batch": 8,
+      "peak_mem_gb": 5.998601728,
+      "device": "cuda",
+      "last_loss": 8.031043529510498,
+      "name": "teacher_bpe_bf16"
+    },
+    {
+      "run": "bench_distill_bpe_bf16",
+      "seconds_per_step": 0.27128872871398924,
+      "tokens_per_s": 30196.610227167068,
+      "words_per_s": 20634.841803183746,
+      "total_steps": 8965,
+      "total_words": 48975087,
+      "projected_hours": 0.6755842924780315,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "bf16",
+      "micro_batch": 8,
+      "peak_mem_gb": 4.41592064,
+      "device": "cuda",
+      "last_loss": 4.236132383346558,
+      "name": "distill_bpe_bf16"
+    },
+    {
+      "run": "bench_student_unigram_bf16",
+      "seconds_per_step": 0.11656634330749512,
+      "tokens_per_s": 70277.57556390003,
+      "words_per_s": 40449.06845505232,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 0.3560130401849747,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "bf16",
+      "micro_batch": 16,
+      "peak_mem_gb": 4.467830272,
+      "device": "cuda",
+      "last_loss": 7.646755695343018,
+      "name": "student_unigram_bf16"
+    },
+    {
+      "run": "bench_teacher_unigram_bf16",
+      "seconds_per_step": 0.3363919448852539,
+      "tokens_per_s": 24352.5450729635,
+      "words_per_s": 14016.387941775258,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 1.027397065003713,
+      "params": {
+        "total": 98032128,
+        "non_embedding": 85056000
+      },
+      "amp": "bf16",
+      "micro_batch": 8,
+      "peak_mem_gb": 5.998601728,
+      "device": "cuda",
+      "last_loss": 7.170398235321045,
+      "name": "teacher_unigram_bf16"
+    },
+    {
+      "run": "bench_distill_unigram_bf16",
+      "seconds_per_step": 0.2711847019195557,
+      "tokens_per_s": 30208.193685018698,
+      "words_per_s": 17386.67397764443,
+      "total_steps": 10995,
+      "total_words": 48972436,
+      "projected_hours": 0.8282432771126429,
+      "params": {
+        "total": 27566080,
+        "non_embedding": 18915328
+      },
+      "amp": "bf16",
+      "micro_batch": 8,
+      "peak_mem_gb": 4.41592064,
+      "device": "cuda",
+      "last_loss": 3.950995922088623,
+      "name": "distill_unigram_bf16"
+    }
+  ]
+}
