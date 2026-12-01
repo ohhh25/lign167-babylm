@@ -11,6 +11,7 @@
 - 20:53 teacher_bpe DONE (train 1.66 h, evals 16 min): BLiMP filtered 66.37, supplement 60.88, bpw 7.140; beats BPE student (64.60 / 58.24 / 7.342). teacher_unigram training (ETA ~23:10). Projected all 14 runs + critical evals ~Tue 01 10:30-11:00.
 - 23:14 teacher_unigram DONE (train 2.0 h, evals 18 min): BLiMP filtered 67.31, supplement 58.16, bpw 7.122. Beats Unigram student on BLiMP (66.07) and bpw (7.372); slightly below it on supplement (59.07), flagged in DECISIONS. c_bpe_distill_s0 training (CE + KL decreasing, ~14.8k tok/s while AoA shares the GPU).
 - 00:38 c_bpe_distill_s0 DONE (train 1.22 h, evals 11 min): BLiMP filtered 65.20, supplement 59.93, bpw 7.249 (vs hard a_s0: 64.60 / 58.24 / 7.342). d_unigram_distill_s0 training (ETA ~02:20).
+- 02:16 d_unigram_distill_s0 DONE (train 1.43 h, evals 12 min): BLiMP filtered 66.38, supplement 56.83, bpw 7.265 (vs hard b_s0: 66.07 / 59.07 / 7.372). Seed 0 complete for all cells + teachers. Seeds 1-2 next; a_bpe_hard_s1 training.
 
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.

@@ -1,0 +1,20 @@
+{
+  "aoa": -0.13018908682267258,
+  "n_steps": 14,
+  "steps": [
+    "chck_1M",
+    "chck_2M",
+    "chck_3M",
+    "chck_4M",
+    "chck_5M",
+    "chck_6M",
+    "chck_7M",
+    "chck_8M",
+    "chck_9M",
+    "chck_10M",
+    "chck_20M",
+    "chck_30M",
+    "chck_40M",
+    "chck_50M"
+  ]
+}
