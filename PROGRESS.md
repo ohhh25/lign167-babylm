@@ -13,6 +13,7 @@
 - 00:38 c_bpe_distill_s0 DONE (train 1.22 h, evals 11 min): BLiMP filtered 65.20, supplement 59.93, bpw 7.249 (vs hard a_s0: 64.60 / 58.24 / 7.342). d_unigram_distill_s0 training (ETA ~02:20).
 - 02:16 d_unigram_distill_s0 DONE (train 1.43 h, evals 12 min): BLiMP filtered 66.38, supplement 56.83, bpw 7.265 (vs hard b_s0: 66.07 / 59.07 / 7.372). Seed 0 complete for all cells + teachers. Seeds 1-2 next; a_bpe_hard_s1 training.
 - 02:52 a_bpe_hard_s1 DONE: BLiMP filtered 64.30, supplement 58.48, bpw 7.348. Seed 0 was 64.60 / 58.24 / 7.342. b_unigram_hard_s1 training.
+- 03:35 b_unigram_hard_s1 DONE: BLiMP filtered 66.20, supplement 58.11, bpw 7.353. Seed 0 was 66.07 / 59.07 / 7.372. c_bpe_distill_s1 training.
 
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
