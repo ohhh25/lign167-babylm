@@ -63,3 +63,7 @@ Terse log of design choices, fixes and deviations. Newest at the bottom of each 
 
 ## Sanity flag: teacher vs. student (2026-11-30 23:15 PST)
 - teacher_unigram vs b_unigram_hard_s0: BLiMP filtered 67.31 vs 66.07, bpw 7.122 vs 7.372 (teacher better); BLiMP supplement 58.16 vs 59.07 (teacher 0.9 lower). Supplement is 5 small tasks, so this is within noise of a single seed; teacher still beats the student on the main metrics, so distillation can be judged. Report teacher scores next to gains (CLAUDE.md section 4). teacher_bpe beats its student on all three (66.37 / 60.88 / 7.140 vs 64.60 / 58.24 / 7.342).
+
+## AoA score caveat (2026-12-01 09:10 PST)
+- Official AoA score = Pearson r(model AoA, child CDI AoA), but `compute_curve_fitness` returns 0.0 when p > 0.1 (`external/babylm-eval/strict/evaluation_pipeline/utils.py:347`). Most of our models score exactly 0.000 (not significant); c_bpe_distill_s0 = -0.130 (significant, negative). This is the official metric's floor, not a pipeline bug.
+- Consequence: the official AoA score barely discriminates between cells. For H-word, use the per-word model AoA (`results/aoa_per_word.csv`, `results/aoa_by_frequency.*`, official `compute_model_aoa`) and the frequency-bin surprisal (`results/frequency_bins*`), which `src/analysis.py` already produces.
