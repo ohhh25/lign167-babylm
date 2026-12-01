@@ -19,6 +19,7 @@
 - 06:58 a_bpe_hard_s2 DONE: BLiMP filtered 65.18, supplement 58.93, bpw 7.35. Seeds 0/1: 64.60/64.30 BLiMP. b_unigram_hard_s2 training.
 - 07:42 b_unigram_hard_s2 DONE: BLiMP filtered 65.44, supplement 59.95, bpw 7.342. Seeds 0/1: 66.07/66.20 BLiMP. c_bpe_distill_s2 training.
 - 08:58 c_bpe_distill_s2 DONE: BLiMP filtered 65.71, supplement 60.77, bpw 7.236. Seeds 0/1: 65.20/65.60 BLiMP. d_unigram_distill_s2 (last run) training.
+- 10:29 d_unigram_distill_s2 DONE: BLiMP filtered 66.59, supplement 59.22, bpw 7.265. ALL 14 RUNS TRAINED (17.1 h after start). Backfill (entity tracking / COMPS / reading, then seed 1-2 intermediate evals) running; AoA d_s2 running.
 
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
