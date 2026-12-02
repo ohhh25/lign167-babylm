@@ -1,0 +1,11 @@
+RTfirstfix	0.5153
+RTfirstpass	0.5688
+RTgopast	0.7400
+RTrightbound	0.6142
+self_paced_reading_time	0.2686
+ELAN	0.1584
+LAN	0.3307
+N400	0.3044
+P600	0.4866
+EPNP	0.4102
+PNP	0.4430

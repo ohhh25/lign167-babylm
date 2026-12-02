@@ -1,0 +1,28 @@
+TEMPERATURE: 1.00
+
+### UID ACCURACY
+ambiref_0_ops: 17.91
+ambiref_1_ops: 16.82
+ambiref_2_ops: 16.22
+ambiref_3_ops: 17.85
+ambiref_4_ops: 17.74
+ambiref_5_ops: 21.14
+move_contents_0_ops: 21.12
+move_contents_1_ops: 18.54
+move_contents_2_ops: 15.04
+move_contents_3_ops: 17.24
+move_contents_4_ops: 15.58
+move_contents_5_ops: 22.41
+regular_0_ops: 21.08
+regular_1_ops: 15.65
+regular_2_ops: 18.52
+regular_3_ops: 16.71
+regular_4_ops: 13.66
+regular_5_ops: 21.28
+regular: 17.82
+ambiref: 17.95
+move_contents: 18.32
+
+### AVERAGE ACCURACY
+18.03
+
