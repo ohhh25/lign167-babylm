@@ -22,10 +22,11 @@
 - 10:29 d_unigram_distill_s2 DONE: BLiMP filtered 66.59, supplement 59.22, bpw 7.265. ALL 14 RUNS TRAINED (17.1 h after start). Backfill (entity tracking / COMPS / reading, then seed 1-2 intermediate evals) running; AoA d_s2 running.
 - 2026-12-01 13:53 backfill DONE: entity tracking / COMPS / reading for all 14 final models, intermediate evals for seeds 1-2 (fixes in `DECISIONS.md`). ~14:10 `python -m src.analysis` + notebook re-run (exit 0); `RESULTS_NOTES.md` written; self-check list ticked; tests 29/29. Headline: interaction (d-b)-(c-a) = -0.06 BLiMP [-0.32, 0.19]; RQ1 b-a +1.22; distill gain +0.81 BPE / +0.75 Unigram.
 - 2026-12-01 20:39 seed 3 DONE (4 runs trained 15:46–19:49, all evals by 20:39; user-approved, `DECISIONS.md`). Analysis + notebook re-run with 4 seeds; `RESULTS_NOTES.md`, `METHODS_FACTS.md` updated. Headline (4 seeds): interaction +0.06 BLiMP [-0.16, 0.29]; RQ1 b-a +1.24; distill gain +0.84 BPE / +0.90 Unigram.
+- 2026-12-05 14:50 reproducibility check on Lukas's Mac (fresh clone of cd90c1e): `src.analysis` regenerated all 16 tables byte-identical (incl. bootstrap CIs) and all 8 figure PNGs byte-identical; the 8 PDFs differ only in their embedded CreationDate. No files changed.
 
 ## HANDOFF to the NVIDIA PC (2026-11-30, Lukas's decision)
 - Mac stays paused (8 W charger throttled the GPU ~6x). All 14 runs will run on a groupmate's NVIDIA PC instead: **follow `HANDOFF.md`**.
-- Repo: https://github.com/ohhh25/lign167-babylm (private); collaborator invite for the groupmate (kimkaeel@gmail.com) pending their GitHub username.
+- Repo: https://github.com/ohhh25/lign167-babylm (private); groupmate has write access (pushes as `pluchus`).
 - Code made cross-platform: CUDA > MPS > CPU everywhere; Windows-safe final checkpoint (`chck_50M` resolved to `final/` without symlinks); Python launchers `scripts/start_all.py`, `stop_all.py`, `status.py`, `bench.py`, `smoke_resume.py`, `download.py`, `verify_data.py` (data checksums in `data_checksums.json`); precision `amp` option adds `tf32`. 29 tests pass on the Mac.
 - Mac partial run `a_bpe_hard_s0` (184 steps) is discarded; nothing else needs to be transferred (data regenerates byte-identically; checksum-verified).
 - **Next (on the PC):** HANDOFF steps 1-5: env, download, data + checksum, tests, smoke test, `bench.py` -> feasibility gate + choose one precision for all runs -> `make_configs.py` -> commit -> `start_all.py`.
